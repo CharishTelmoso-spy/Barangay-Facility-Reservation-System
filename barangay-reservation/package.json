@@ -1,0 +1,24 @@
+{
+  "name": "barangay-facility-reservation",
+  "version": "1.0.0",
+  "description": "IT104 Advanced Database Systems - Barangay Facility Reservation System",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "build": "node scripts/build.mjs",
+    "reset-db": "node --disable-warning=ExperimentalWarning server/seed.js --reset",
+    "sample-data": "node --disable-warning=ExperimentalWarning server/seed.js --reset --sample",
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.0"
+  }
+}

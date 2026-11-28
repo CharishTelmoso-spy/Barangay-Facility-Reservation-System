@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Barangay Facility Reservation System</title>
+<style>
+  /* ============ MUI v5 Design System Tokens ============ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --mui-palette-primary-50: #e3f0f6;
+    --mui-palette-primary-100: #b3d9e8;
+    --mui-palette-primary-200: #82c1da;
+    --mui-palette-primary-300: #52aacc;
+    --mui-palette-primary-400: #2cb4bf;
+    --mui-palette-primary-500: #1a5f7a;
+    --mui-palette-primary-600: #154f66;
+    --mui-palette-primary-700: #0f4052;
+    --mui-palette-primary-800: #0a303e;
+    --mui-palette-primary-900: #001720;
+
+    --mui-palette-secondary-500: #2e8b71;
+    --mui-palette-secondary-600: #25705e;
+
+    --mui-palette-error-500: #dc2626;
+    --mui-palette-error-600: #b91c1c;
+    --mui-palette-warning-500: #d97706;
+    --mui-palette-warning-600: #b45309;
+    --mui-palette-success-500: #059669;
+    --mui-palette-success-600: #047857;
+    --mui-palette-info-500: #2563eb;
+    --mui-palette-info-600: #1d4ed8;
+
+    --mui-palette-grey-50: #f9fafb;
+    --mui-palette-grey-100: #f3f4f6;
+    --mui-palette-grey-200: #e5e7eb;
+    --mui-palette-grey-300: #d1d5db;
+    --mui-palette-grey-400: #9ca3af;
+    --mui-palette-grey-500: #6b7280;
+    --mui-palette-grey-600: #4b5563;
+    --mui-palette-grey-700: #374151;
+    --mui-palette-grey-800: #1f2937;
+    --mui-palette-grey-900: #111827;
+
+    --primary: var(--mui-palette-primary-500);
+    --primary-dark: var(--mui-palette-primary-700);
+    --primary-light: var(--mui-palette-primary-300);
+    --secondary: var(--mui-palette-secondary-500);
+    --background-default: var(--mui-palette-grey-50);
+    --background-paper: #ffffff;
+    --text-primary: var(--mui-palette-grey-900);
+    --text-secondary: var(--mui-palette-grey-600);
+    --disabled: var(--mui-palette-grey-400);
+    --divider: var(--mui-palette-grey-200);
+    --success: var(--mui-palette-success-500);
+    --warning: var(--mui-palette-warning-500);
+    --error: var(--mui-palette-error-500);
+    --info: var(--mui-palette-info-500);
+
+    --mui-shape-border-radius: 4px;
+    --radius: 8px;
+    --spacing-1: 4px; --spacing-2: 8px; --spacing-3: 12px; --spacing-4: 16px;
+    --spacing-5: 20px; --spacing-6: 24px; --spacing-8: 32px;
+
+    --elevation-1: 0 2px 1px -1px rgba(0,0,0,0.2),0 1px 1px 0 rgba(0,0,0,0.14),0 1px 3px 0 rgba(0,0,0,0.12);
+    --elevation-2: 0 3px 1px -2px rgba(0,0,0,0.2),0 2px 2px 0 rgba(0,0,0,0.14),0 1px 5px 0 rgba(0,0,0,0.12);
+    --elevation-3: 0 3px 3px -2px rgba(0,0,0,0.2),0 3px 4px 0 rgba(0,0,0,0.14),0 1px 8px 0 rgba(0,0,0,0.12);
+    --elevation-4: 0 2px 4px -1px rgba(0,0,0,0.2),0 4px 5px 0 rgba(0,0,0,0.14),0 1px 10px 0 rgba(0,0,0,0.12);
+    --shadow: var(--elevation-1);
+    --shadow-lg: var(--elevation-3);
+  }
+  html { font-size: 16px; }
+  body { font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--background-default); color: var(--text-primary); line-height: 1.4375em; -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+  /* Typography */
+  .mui-h1 { font-size: 1.75rem; font-weight: 500; line-height: 1.334; letter-spacing: 0; color: var(--text-primary); }
+  .mui-h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.0075em; color: var(--text-primary); }
+  .mui-subtitle1 { font-size: 1rem; font-weight: 400; line-height: 1.75; letter-spacing: 0.00938em; color: var(--text-secondary); }
+  .mui-subtitle2 { font-size: 0.875rem; font-weight: 500; line-height: 1.57; letter-spacing: 0.00714em; color: var(--text-secondary); }
+  .mui-body1 { font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0.00938em; color: var(--text-primary); }
+  .mui-body2 { font-size: 0.875rem; font-weight: 400; line-height: 1.43; letter-spacing: 0.01071em; color: var(--text-secondary); }
+  .mui-button-typo { font-size: 0.875rem; font-weight: 500; line-height: 1.75; letter-spacing: 0.02857em; text-transform: uppercase; }
+  .mui-caption { font-size: 0.75rem; font-weight: 400; line-height: 1.66; letter-spacing: 0.03333em; color: var(--text-secondary); }
+  .mui-font-weight-medium { font-weight: 500; }
+  .mui-font-weight-bold { font-weight: 700; }
+
+  /* Buttons */
+  .mui-button { display: inline-flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; background-color: transparent; outline: 0; border: 0; margin: 0; border-radius: var(--mui-shape-border-radius); color: var(--text-primary); cursor: pointer; transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, border 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; font-family: inherit; font-weight: 500; font-size: 0.875rem; line-height: 1.75; letter-spacing: 0.02857em; text-transform: uppercase; min-width: 64px; padding: 6px 16px; user-select: none; }
+  .mui-button:hover { background-color: rgba(0, 0, 0, 0.04); }
+  .mui-button:disabled { color: var(--disabled); cursor: default; pointer-events: none; }
+  .mui-button-contained { color: #fff; background-color: var(--primary); box-shadow: var(--shadow); }
+  .mui-button-contained:hover { background-color: var(--primary-dark); box-shadow: var(--elevation-2); }
+  .mui-button-contained-secondary { color: #fff; background-color: var(--secondary); box-shadow: var(--shadow); }
+  .mui-button-contained-secondary:hover { background-color: var(--mui-palette-secondary-600); box-shadow: var(--elevation-2); }
+  .mui-button-contained-success { color: #fff; background-color: var(--success); box-shadow: var(--shadow); }
+  .mui-button-contained-success:hover { background-color: var(--mui-palette-success-600); box-shadow: var(--elevation-2); }
+  .mui-button-contained-warning { color: #fff; background-color: var(--warning); box-shadow: var(--shadow); }
+  .mui-button-contained-warning:hover { background-color: var(--mui-palette-warning-600); box-shadow: var(--elevation-2); }
+  .mui-button-contained-error { color: #fff; background-color: var(--error); box-shadow: var(--shadow); }
+  .mui-button-contained-error:hover { background-color: var(--mui-palette-error-600); box-shadow: var(--elevation-2); }
+  .mui-button-outlined { border: 1px solid var(--divider); background-color: var(--background-paper); color: var(--text-primary); }
+  .mui-button-outlined:hover { border-color: var(--primary); background-color: var(--mui-palette-primary-50); color: var(--primary-dark); }
+  .mui-button-text { padding: 6px 8px; background: none; border: none; color: var(--primary); }
+  .mui-button-text:hover { background-color: var(--mui-palette-grey-50); }
+  .mui-button-size-small { padding: 4px 10px; font-size: 0.8125rem; }
+  .mui-button-size-large { padding: 8px 22px; font-size: 0.9375rem; }
+  .mui-button-block { width: 100%; }
+  .mui-button-start-icon { margin-left: -4px; margin-right: 8px; }
+
+  /* Card */
+  .mui-card { background-color: var(--background-paper); border-radius: var(--mui-shape-border-radius); box-shadow: var(--shadow); transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; overflow: hidden; border: 1px solid var(--divider); }
+  .mui-card:hover { box-shadow: var(--shadow-lg); border-color: var(--primary-light); }
+  .mui-card-content { padding: var(--spacing-6); }
+  .mui-card-header { display: flex; align-items: center; padding: var(--spacing-6); border-bottom: 1px solid var(--divider); }
+  .mui-card-actions { display: flex; align-items: center; padding: var(--spacing-4) var(--spacing-6); border-top: 1px solid var(--divider); gap: var(--spacing-1); }
+
+  /* Table */
+  .mui-table { width: 100%; border-collapse: collapse; background-color: var(--background-paper); border-radius: var(--mui-shape-border-radius); overflow: hidden; border: 1px solid var(--divider); }
+  .mui-table th, .mui-table td { text-align: left; padding: var(--spacing-3) var(--spacing-4); }
+  .mui-table th { font-weight: 500; line-height: 24px; color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07143em; background-color: var(--mui-palette-grey-50); border-bottom: 1px solid var(--divider); }
+  .mui-table td { border-bottom: 1px solid var(--divider); font-size: 0.875rem; color: var(--text-primary); }
+  .mui-table tbody tr:last-child td { border-bottom: none; }
+  .mui-table tbody tr:hover { background-color: var(--mui-palette-grey-50); }
+
+  /* TextField */
+  .mui-textfield { position: relative; margin-bottom: var(--spacing-6); }
+  .mui-textfield-label { position: absolute; left: 0; top: 0; font-size: 0.875rem; color: var(--text-secondary); transform-origin: top left; transform: translate(14px, 16px) scale(1); transition: color 200ms cubic-bezier(0, 0, 0.2, 1) 0ms, transform 200ms cubic-bezier(0, 0, 0.2, 1) 0ms; pointer-events: none; }
+  .mui-textfield-input { width: 100%; padding: var(--spacing-4) var(--spacing-4) var(--spacing-2); font-size: 1rem; border: 1px solid var(--divider); border-radius: var(--mui-shape-border-radius); background-color: var(--background-paper); transition: border-color 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; font-family: inherit; }
+  .mui-textfield-input:focus { outline: none; border: 1px solid var(--primary); box-shadow: 0 0 0 3px rgba(26,95,122,0.12); }
+  .mui-textfield-input:focus ~ .mui-textfield-label { color: var(--primary); transform: translate(14px, -6px) scale(0.75); }
+  .mui-textfield-input:not(:placeholder-shown) ~ .mui-textfield-label { transform: translate(14px, -6px) scale(0.75); }
+  .mui-textfield-input::placeholder { color: transparent; }
+
+  /* Select */
+  .mui-select { position: relative; margin-bottom: var(--spacing-6); }
+  .mui-select-input { width: 100%; padding: var(--spacing-4) 32px var(--spacing-4) var(--spacing-4); font-size: 1rem; border: 1px solid var(--divider); border-radius: var(--mui-shape-border-radius); background-color: var(--background-paper); font-family: inherit; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; appearance: none; }
+  .mui-select-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,95,122,0.12); }
+
+  /* Checkbox */
+  .mui-checkbox { display: flex; align-items: flex-start; gap: var(--spacing-2); margin-bottom: var(--spacing-3); font-size: 0.875rem; cursor: pointer; color: var(--text-secondary); }
+  .mui-checkbox input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+  .mui-checkbox label { margin: 0; font-weight: 500; color: var(--text-primary); }
+
+  /* Chip */
+  .mui-chip { display: inline-flex; align-items: center; justify-content: center; height: 32px; color: rgba(0,0,0,0.87); background-color: var(--mui-palette-grey-300); border-radius: 16px; white-space: nowrap; transition: background-color 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; cursor: default; outline: 0; border: 0; padding: 0 12px; font-size: 0.8125rem; font-weight: 500; line-height: 32px; letter-spacing: 0.07143em; text-transform: uppercase; }
+  .mui-chip-size-small { height: 24px; font-size: 0.75rem; padding: 0 6px; border-radius: 12px; }
+  .mui-chip-color-primary { color: #fff; background-color: var(--primary); }
+  .mui-chip-color-secondary { color: #fff; background-color: var(--secondary); }
+  .mui-chip-color-success { color: #fff; background-color: var(--success); }
+  .mui-chip-color-warning { color: #fff; background-color: var(--warning); }
+  .mui-chip-color-error { color: #fff; background-color: var(--error); }
+  .mui-chip-color-info { color: #fff; background-color: var(--info); }
+  .mui-chip-color-default { color: var(--text-secondary); background-color: var(--mui-palette-grey-300); }
+
+  /* AppBar */
+  .mui-appbar { width: 100%; display: flex; z-index: 1100; box-sizing: border-box; flex-shrink: 0; flex-direction: column; background-color: #fff; color: rgba(0,0,0,0.87); border-bottom: 1px solid var(--divider); box-shadow: var(--shadow); }
+  .mui-appbar-position-fixed { position: fixed; top: 0; left: auto; right: 0; height: 64px; }
+  .mui-toolbar { display: flex; position: relative; align-items: center; min-height: 56px; flex-wrap: wrap; padding: 0 var(--spacing-4); justify-content: space-between; }
+
+  /* Drawer */
+  .mui-drawer { flex: 1 1 auto; background-color: var(--background-paper); border-right: 1px solid var(--divider); z-index: 1201; box-shadow: var(--elevation-2); }
+  .mui-drawer-paper { top: 0; height: 100%; display: flex; flex-direction: column; width: 160px; overflow-x: hidden; transition: transform 225ms cubic-bezier(0, 0, 0.2, 1) 0ms; transform: translateX(-100%); }
+  .mui-drawer-paper.mui-open { transform: translateX(0); }
+
+  /* Dialog */
+  .mui-dialog-container { position: fixed; z-index: 1300; top: 0; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; align-items: center; padding: var(--spacing-4); }
+  .mui-dialog-paper { width: 100%; max-width: 560px; max-height: calc(100% - 32px); display: flex; flex-direction: column; position: relative; outline: 0; background-color: var(--background-paper); border-radius: var(--mui-shape-border-radius); box-shadow: var(--elevation-8); border: 1px solid var(--divider); margin: var(--spacing-4); }
+  .mui-dialog-title { padding: var(--spacing-6); font-size: 1.25rem; font-weight: 500; line-height: 1.6; display: flex; align-items: center; border-bottom: 1px solid var(--divider); }
+  .mui-dialog-content { padding: var(--spacing-6); flex: 1 1 auto; overflow-y: auto; }
+  .mui-dialog-actions { display: flex; padding: var(--spacing-4) var(--spacing-6); justify-content: flex-end; gap: var(--spacing-2); }
+
+  /* Alert */
+  .mui-alert { padding: var(--spacing-3) var(--spacing-6); border-radius: var(--mui-shape-border-radius); display: flex; align-items: center; margin-bottom: var(--spacing-4); box-shadow: var(--shadow); }
+  .mui-alert-icon { margin-right: var(--spacing-3); font-size: 1.5rem; }
+  .mui-alert-message { flex: 1; font-size: 0.875rem; }
+  .mui-alert-error { background-color: #fbe9e7; color: var(--mui-palette-grey-900); }
+  .mui-alert-success { background-color: #e8f5e9; color: var(--mui-palette-grey-900); }
+  .mui-alert-info { background-color: #e3f2fd; color: var(--mui-palette-grey-900); }
+  .mui-alert-warning { background-color: #fff8e1; color: var(--mui-palette-grey-900); }
+
+  /* Avatar */
+  .mui-avatar { width: 40px; height: 40px; display: flex; overflow: hidden; position: relative; font-size: 1.25rem; align-items: center; flex-shrink: 0; font-family: inherit; font-weight: 500; line-height: 1; user-select: none; border-radius: 50%; justify-content: center; color: #fff; background-color: var(--mui-palette-grey-400); }
+
+  /* Divider */
+  .mui-divider { margin: 0; flex-shrink: 0; border-width: 0; border-style: solid; border-color: var(--divider); border-bottom-width: thin; align-self: stretch; height: 1px; }
+
+  /* Layout */
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+  .body-wrap { display: flex; margin-top: 64px; min-height: calc(100vh - 64px); }
+  .sidebar { width: 160px; background: var(--background-paper); border-right: 1px solid var(--divider); display: flex; flex-direction: column; flex-shrink: 0; }
+  @media (max-width: 900px) {
+    .menu-btn { display: flex; }
+    .sidebar { position: fixed; top: 64px; bottom: 0; left: 0; width: 180px; transform: translateX(-100%); z-index: 1101; box-shadow: var(--elevation-2); }
+    .sidebar.mui-open { transform: translateX(0); }
+    .body-wrap { flex-direction: column; }
+    .main { margin-left: 0; width: 100%; }
+  }
+  .overlay { position: fixed; inset: 64px 0 0 0; background: rgba(0,0,0,0.35); z-index: 1050; display: none; backdrop-filter: blur(2px); }
+  .overlay.open { display: block; }
+  .main { margin-left: 160px; padding: var(--spacing-8); flex: 1; min-height: calc(100vh - 64px); overflow-x: auto; }
+
+  .page { 
+  .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--spacing-8); gap: var(--spacing-4); }
+  .page-header h1 { font-size: 1.75rem; font-weight: 500; color: var(--text-primary); letter-spacing: 0; }
+  .page-header .subtitle { font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--spacing-1); }
+  .breadcrumbs { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: var(--spacing-3); display: flex; align-items: center; gap: var(--spacing-1); }
+  .breadcrumbs a { color: var(--text-secondary); }
+  .breadcrumbs a:hover { color: var(--primary); text-decoration: underline; }
+  .breadcrumbs span { color: var(--text-primary); font-weight: 500; }}
+
+  /* Toast */
+  #toast-container { position: fixed; top: 24px; right: 24px; z-index: 1500; display: flex; flex-direction: column; gap: var(--spacing-2); pointer-events: none; }
+  .toast { pointer-events: auto; background: var(--background-paper); border: 1px solid var(--divider); border-left: 4px solid var(--primary); border-radius: var(--mui-shape-border-radius); padding: var(--spacing-3) var(--spacing-4); box-shadow: var(--elevation-4); min-width: 300px; animation: slideIn 0.3s ease; display: flex; align-items: flex-start; gap: var(--spacing-2); }
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--error); }
+  .toast.warning { border-left-color: var(--warning); }
+  .toast.info { border-left-color: var(--info); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--spacing-4); }
+  .stat-card { background: var(--background-paper); border-radius: var(--mui-shape-border-radius); padding: var(--spacing-6); box-shadow: var(--shadow); border: 1px solid var(--divider); display: flex; justify-content: space-between; align-items: flex-start; }
+  .stat-card .stat-value { font-size: 2rem; font-weight: 500; color: var(--text-primary); margin-top: var(--spacing-1); }
+  .stat-card .stat-label { font-size: 0.875rem; color: var(--text-secondary); font-weight: 500; }
+  .stat-icon { width: 48px; height: 48px; border-radius: var(--mui-shape-border-radius); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .stat-icon-info { background: #e3f2fd; color: var(--info); }
+  .stat-icon-success { background: #e8f5e9; color: var(--success); }
+  .stat-icon-warning { background: #fff3e0; color: var(--warning); }
+
+  .empty { text-align: center; padding: 80px 24px; color: var(--text-secondary); }
+  .empty h3 { font-size: 1.5rem; color: var(--text-primary); margin-bottom: var(--spacing-2); font-weight: 500; }
+  .empty p { font-size: 1rem; margin-bottom: var(--spacing-6); }
+
+  .facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--spacing-4); }
+  .facility-card { background: var(--background-paper); border-radius: var(--mui-shape-border-radius); border: 1px solid var(--divider); overflow: hidden; transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms; display: flex; flex-direction: column; }
+  .facility-card:hover { transform: translateY(-2px); box-shadow: var(--elevation-2); border-color: var(--primary-light); }
+  .facility-img { width: 100%; height: 160px; object-fit: cover; background: var(--mui-palette-grey-100); }
+  .facility-body { padding: var(--spacing-4); flex: 1; display: flex; flex-direction: column; }
+  .facility-card h3 { font-size: 1.125rem; font-weight: 500; color: var(--text-primary); margin-bottom: var(--spacing-1); }
+  .facility-card p { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--spacing-2); }
+  .facility-rate { font-size: 1rem; font-weight: 500; color: var(--primary); margin: var(--spacing-2) 0 var(--spacing-4) 0; }
+  .facility-actions { padding: var(--spacing-4); border-top: 1px solid var(--divider); display: flex; gap: var(--spacing-1); }
+
+  .img-placeholder { width: 100%; height: 100%; border-radius: var(--mui-shape-border-radius); background: var(--mui-palette-grey-100); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 12px; font-weight: 500; overflow: hidden; }
+  .img-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.32); display: flex; align-items: center; justify-content: center; z-index: 1300; padding: var(--spacing-4); }
+  .modal { background: var(--background-paper); border-radius: var(--mui-shape-border-radius); width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; box-shadow: var(--elevation-8); border: 1px solid var(--divider); animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { padding: var(--spacing-6); border-bottom: 1px solid var(--divider); display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h3 { font-size: 1.25rem; font-weight: 500; color: var(--text-primary); }
+  .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary); line-height: 1; padding: var(--spacing-1); border-radius: var(--mui-shape-border-radius); }
+  .modal-close:hover { background: var(--mui-palette-grey-100); color: var(--text-primary); }
+  .modal-body { padding: var(--spacing-6); }
+  .modal-footer { padding: var(--spacing-4) var(--spacing-6); border-top: 1px solid var(--divider); display: flex; justify-content: flex-end; gap: var(--spacing-2); }
+
+  .form-field { margin-bottom: var(--spacing-6); }
+  .form-field label { display: block; margin-bottom: var(--spacing-1); font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+  .form-field input, .form-field select, .form-field textarea { width: 100%; padding: var(--spacing-3) var(--spacing-4); border: 1px solid var(--divider); border-radius: var(--mui-shape-border-radius); font-size: 1rem; background: var(--background-paper); font-family: inherit; transition: border-color 200ms, box-shadow 200ms; }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,95,122,0.12); }
+  .form-field textarea { min-height: 100px; resize: vertical; font-family: inherit; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--spacing-4); }
+  .form-group { border: 1px solid var(--divider); border-radius: var(--mui-shape-border-radius); padding: var(--spacing-4); margin-bottom: var(--spacing-6); background: var(--mui-palette-grey-50); }
+  .form-group legend { font-size: 0.875rem; font-weight: 500; color: var(--primary-dark); padding: 0 var(--spacing-1); margin-bottom: var(--spacing-3); width: auto; }
+  .form-help { font-size: 0.75rem; color: var(--text-secondary); margin-top: var(--spacing-1); }
+
+  .stepper { display: flex; align-items: center; gap: var(--spacing-1); margin-bottom: var(--spacing-6); }
+  .step { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); flex: 1; }
+  .step-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--divider); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+  .step-circle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .step-circle.done { background: var(--success); color: #fff; border-color: var(--success); }
+  .step-label { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+  .step-label.active { color: var(--primary); }
+  .step-label.done { color: var(--success); }
+  .step-line { flex: 1; height: 1px; background: var(--divider); }
+  .step-line.done { background: var(--success); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .loading { display: flex; align-items: center; justify-content: center; padding: var(--spacing-8); color: var(--text-secondary); font-size: 1rem; }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--mui-palette-grey-200); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: var(--spacing-2); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="app">
+  <div class="mui-appbar mui-appbar-position-fixed">
+    <div class="mui-toolbar">
+      <div class="brand" onclick="app.goDashboard()" style="display:flex; align-items:center; gap: var(--spacing-2); font-size: 1.125rem; font-weight: 800; color: var(--primary); cursor:pointer;">
+        <img id="brandLogo" src="src/images/brgyLogo.png" alt="Logo" style="width:34px;height:34px;border-radius:4px;" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 34 34%27%3E%3Crect width%3D%2734%27 height%3D%2734%27 fill%3D%27%231a5f7a%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%23fff%27 font-size%3D%2714%27 font-weight%3D%27bold%27%3EB%3C/text%3E%3C/svg%3E';">
+        <span id="appTitle">Barangay Facility Reservation System</span>
+      </div>
+      <div class="user" style="display:flex; align-items:center; gap: var(--spacing-3);">
+        <span class="role" id="userRole" style="font-size:0.875rem;color:var(--text-secondary);font-weight:500;">Resident</span>
+        <div class="avatar mui-avatar" id="userAvatar">U</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="app.toggleSidebar()"></div>
+  <button class="menu-btn mui-button mui-button-contained mui-button-size-small mui-button-text" id="menuBtn" onclick="app.toggleSidebar()" aria-label="Toggle navigation menu" style="padding:0;width:40px;height:40px;display:none;background:#f3f4f6;color:var(--text-primary);font-size:20px;">☰</button>
+
+  <div class="body-wrap">
+    <nav class="sidebar mui-drawer" id="sidebar">
+      <div class="sidebar-header" style="padding: var(--spacing-6); border-bottom: 1px solid var(--divider); display:flex; align-items:center; gap: var(--spacing-2);">
+        <img src="src/images/homeicon.png" alt="Logo" style="width:34px;height:34px;border-radius:4px;" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 34 34%27%3E%3Crect width%3D%2734%27 height%3D%2734%27 fill%3D%27%231a5f7a%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%23fff%27 font-size%3D%2714%27 font-weight%3D%27bold%27%3EB%3C/text%3E%3C/svg%3E';">
+        <h3 style="font-size:1rem;font-weight:700;color:var(--text-primary);">Barangay Facility </h3>
+      </div>
+      <div class="mui-divider"></div>
+      <ul class="nav-list" id="navList" style="list-style:none;padding:0;"></ul>
+      <div style="padding: var(--spacing-4) var(--spacing-6); border-top: 1px solid var(--divider);">
+        <button class="mui-button mui-button-contained mui-button-size-small mui-button-block mui-button-contained-error" onclick="app.logout()" style="width:100%;font-size:0.875rem;">Sign out</button>
+      </div>
+    </nav>
+
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<script>
+document.getElementById('main').addEventListener('error', (e) => {
+  console.error('Main content error:', e);
+  document.getElementById('main').innerHTML = `
+    <div class="page">
+      <div class="empty">
+        <h3>Content Error</h3>
+        <p>${e.message || 'An error occurred'}</h3>
+        <button class="mui-button mui-button-contained" onclick="location.reload()">Reload</h3>
+      </div>
+    </div>
+  `;
+});
+const ROLES = { resident: 'Resident', staff: 'Barangay Staff', admin: 'Administrator' };
+const state = { user: null, facilities: [], equipment: [], reservations: [], payments: [], residency: [], inspections: [], selectedDate: new Date().toISOString().split('T')[0] };
+
+function auth() { const u = localStorage.getItem('bfrs_user'); if (u) state.user = JSON.parse(u); }
+function login(user) { state.user = user; localStorage.setItem('bfrs_user', JSON.stringify(user)); app.router('/dashboard'); }
+function logout() { state.user = null; localStorage.removeItem('bfrs_user'); app.router('/login'); }
+
+function seed() {
+  state.facilities = [
+    { id: 1, name: 'Barangay Hall Session Hall', type: 'Function Hall', capacity: 150, rate: 1500, image: 'sessionHall.jpg', available: true },
+    { id: 2, name: 'Covered Court', type: 'Basketball Court', capacity: 200, rate: 1000, image: 'coveredCourt.jpg', available: true },
+    { id: 3, name: 'Day Care Center', type: 'Multipurpose Hall', capacity: 60, rate: 800, image: 'dayCareCenter.jpg', available: true },
+    { id: 4, name: 'Brgy Hall Lobby', type: 'Multipurpose Hall', capacity: 80, rate: 600, image: 'brgyHallLobby.jpg', available: true },
+  ];
+  state.equipment = [
+    { id: 1, name: 'Monoblock Chairs', type: 'Furniture', qty: 100, rate: 10, image: 'chairs.jpg', available: true },
+    { id: 2, name: 'Tables', type: 'Furniture', qty: 20, rate: 50, image: 'tables.jpg', available: true },
+    { id: 3, name: 'Sound System', type: 'Audio', qty: 5, rate: 2000, image: 'soundSystem.jpg', available: true },
+    { id: 4, name: 'Tent', type: 'Shelter', qty: 3, rate: 3000, image: 'tent.jpg', available: true },
+  ];
+  state.reservations = [
+    { id: 101, facilityId: 2, facilityName: 'Covered Court', date: '2026-12-05', timeSlot: '8:00 AM - 12:00 PM', purpose: 'Barangay Assembly', status: 'Confirmed', payment: 1000, deposit: 500, orNumber: 'OR-2026-001', deadline: '2026-12-02', residentName: 'Juan Dela Cruz', equipment: [] },
+    { id: 102, facilityId: 1, facilityName: 'Barangay Hall Session Hall', date: '2026-12-07', timeSlot: '1:00 PM - 5:00 PM', purpose: 'Birthday Celebration', status: 'Pending Payment', payment: 1500, deposit: 750, orNumber: null, deadline: '2026-12-10', residentName: 'Maria Santos', equipment: [] },
+    { id: 1, reservationId: 101, orNumber: 'OR-2026-001', amount: 1000, type: 'Facility Fee', status: 'Paid', date: '2026-12-05' },
+    { id: 2, reservationId: 101, orNumber: 'DEP-2026-001', amount: 500, type: 'Security Deposit', status: 'Paid', date: '2026-12-05' },
+    { id: 3, reservationId: 102, orNumber: null, amount: 1500, type: 'Facility Fee', status: 'Pending', date: '2026-12-07' },
+  ];
+  state.residency = [
+    { id: 1, name: 'Juan Dela Cruz', address: 'Poblacion, Barangay X', idType: 'Barangay Clearance', idNumber: 'BC-001', status: 'Verified', date: '2026-11-20' },
+    { id: 2, name: 'Maria Santos', address: 'Sitio Y, Barangay X', idType: "Voter's ID", idNumber: 'VID-002', status: 'Pending', date: '2026-11-25' },
+    { id: 3, name: 'Pedro Reyes', address: 'Zone 3, Barangay X', idType: 'Utility Bill', idNumber: 'UB-003', status: 'Rejected', date: '2026-11-22' },
+  ];
+  state.inspections = [];
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function handleImgError(img, letter) {
+  try {
+    img.style.display = 'none';
+    const p = img.parentElement;
+    if (p) { p.textContent = letter; p.style.background = 'var(--mui-palette-grey-100)'; p.style.color = 'var(--text-secondary)'; }
+  } catch (e) {}
+}
+function statusChip(s) {
+  const map = { 'Pending Payment': 'warning', Confirmed: 'success', Cancelled: 'error', Paid: 'success', Pending: 'warning', Rejected: 'error', Verified: 'success', 'Missing/Damaged': 'error', Returned: 'success', Available: 'success', Unavailable: 'error' };
+  const c = map[s] || 'default';
+  return `<span class="mui-chip mui-chip-size-small mui-chip-color-${c}">${esc(s)}</span>`;
+}
+
+function toast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div style="font-size:0.875rem;">${esc(msg)}</div>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(100%)'; setTimeout(() => el.remove(), 300); }, 4000);
+}
+
+const main = document.getElementById('main');
+const navList = document.getElementById('navList');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const menuBtn = document.getElementById('menuBtn');
+const userRoleEl = document.getElementById('userRole');
+const userAvatarEl = document.getElementById('userAvatar');
+
+const app = {
+  toggleSidebar() { sidebar.classList.toggle('mui-open'); overlay.classList.toggle('open'); },
+  logout() { logout(); },
+  goDashboard() { this.router('/dashboard'); },
+  confirm(msg, onYes) { if (confirm(msg)) onYes(); },
+  router(path = window.location.hash.slice(1) || '/') {
+    try {
+      window.location.hash = path;
+      let page;
+      if (path === '/login' || path === 'login') page = this.pageLogin();
+      else if (!state.user) page = this.pageLogin();
+      else if (path === '/' || path === '/dashboard' || path === 'dashboard') page = this.pageDashboard();
+      else if (path === '/facilities' || path === 'facilities') page = this.pageFacilities();
+      else if (path === '/facilities/availability' || path === 'facilities/availability') page = this.pageFacilityAvailability();
+      else if (path.startsWith('/reservations/add') || path.startsWith('reservations/add')) page = this.pageReservationForm();
+      else if (path.startsWith('/reservations/') || path.startsWith('reservations/')) page = this.pageReservationDetail();
+      else if (path === '/reservations' || path === 'reservations') page = this.pageReservations();
+      else if (path === '/equipment' || path === 'equipment') page = this.pageEquipment();
+      else if (path === '/equipment/rental' || path === 'equipment/rental') page = this.pageEquipmentRental();
+      else if (path === '/inspection' || path === 'inspection') page = this.pageInspection();
+      else if (path === '/payments' || path === 'payments') page = this.pagePayments();
+      else if (path === '/payments/add' || path === 'payments/add') page = this.pagePaymentForm();
+      else if (path === '/payments/refund' || path === 'payments/refund') page = this.pageRefundForm();
+      else if (path === '/residency/upload' || path === 'residency/upload') page = this.pageResidencyUpload();
+      else if (path === '/residency/verify' || path === 'residency/verify') page = this.pageResidencyVerify();
+      else if (path === '/residency/status' || path === 'residency/status') page = this.pageResidencyStatus();
+      else if (path === '/reports' || path === 'reports') page = this.pageReports();
+      else page = this.pageNotFound();
+
+      const role = state.user?.role || 'resident';
+      userRoleEl.textContent = ROLES[role];
+      userAvatarEl.textContent = (state.user?.name || 'U')[0];
+
+      const navItems = {
+        resident: [['/dashboard','Dashboard'],['/facilities/availability','Check Availability'],['/reservations','My Reservations'],['/reservations/add','New Reservation'],['/equipment','Rent Equipment'],['/residency/upload','Proof of Residency'],['/residency/status','Residency Status']],
+        staff: [['/dashboard','Dashboard'],['/facilities','Facilities'],['/facilities/availability','Check Availability'],['/reservations','Reservations'],['/equipment','Equipment'],['/inspection','Inspection Report']],
+        admin: [['/dashboard','Dashboard'],['/facilities','Facility Management'],['/reservations','Reservations'],['/equipment','Equipment'],['/inspection','Inspection Report'],['/payments','Payments & Deposits'],['/payments/refund','Deposit Refunds'],['/residency/verify','Verify Residency'],['/reports','Reports']],
+      };
+      const items = navItems[role] || navItems.resident;
+      navList.innerHTML = items.map(([p,l]) => `<li><a href="#${p}" class="mui-button mui-button-text ${window.location.hash === `#${p}` ? 'mui-button-contained-primary' : ''}" style="width:100%;text-align:left;padding:var(--spacing-3) var(--spacing-6);border-radius:var(--mui-shape-border-radius);margin:var(--spacing-1) 0;${window.location.hash === `#${p}` ? 'color:#fff;background-color:var(--primary);' : 'color:var(--text-secondary);'}" onclick="app.router('${p}'); return false;" role="menuitem">${esc(l)}</a></li>`).join('');
+
+      main.innerHTML = page;
+      this.wireForms();
+      window.scrollTo(0, 0);
+    } catch (e) {
+      console.error('Router error:', e);
+      main.innerHTML = `<div class="page"><div class="empty"><h3>Page Error</h3><p>${esc(e.message)}</p><button class="mui-button mui-button-contained" onclick="app.router('/dashboard')">Return to Dashboard</button></div></div>`;
+    }
+  },
+  wireForms() {
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) loginForm.onsubmit = (e) => { e.preventDefault(); const fd = new FormData(loginForm); login({ name: fd.get('name'), email: fd.get('email'), role: fd.get('role') }); };
+
+    const resForm = document.getElementById('resForm');
+    if (resForm) resForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(resForm);
+      const facilityId = fd.get('resFacility');
+      if (!facilityId || !fd.get('resDate') || !fd.get('resTimeSlot') || !fd.get('resPurpose') || !fd.get('resName') || !fd.get('resTerms')) {
+        document.getElementById('resFormError').style.display = 'block';
+        return;
+      }
+      document.getElementById('resFormError').style.display = 'none';
+      const fac = state.facilities.find(f => f.id === Number(facilityId));
+      const pay = Number(fac?.rate || 0);
+      const dep = Math.round(pay * 0.5);
+      const deadline = new Date(fd.get('resDate')); deadline.setDate(deadline.getDate() + 3);
+      const equipIds = Array.from(document.querySelectorAll('#resEquipments input:checked')).map(cb => Number(cb.value));
+      const equip = equipIds.map(id => ({ id: Number(id), name: state.equipment.find(e => e.id === id)?.name, qty: 1 }));
+      const newRes = { id: Math.max(...state.reservations.map(r => r.id), 0) + 1, facilityId: Number(facilityId), facilityName: fac.name, date: fd.get('resDate'), timeSlot: fd.get('resTimeSlot'), purpose: fd.get('resPurpose'), status: 'Pending Payment', payment: pay, deposit: dep, orNumber: null, deadline: deadline.toISOString().split('T')[0], residentName: fd.get('resName'), residentAddress: fd.get('resAddress') || '', residencyProof: fd.get('resResidency') === 'on', terms: true, equipment: equip };
+      state.reservations.push(newRes);
+      toast(`Reservation #${newRes.id} submitted. Pay within 3 days (by ${newRes.deadline}).`, 'success');
+      this.router('/reservations');
+    };
+
+    const inspForm = document.getElementById('inspForm');
+    if (inspForm) inspForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(inspForm);
+      const resId = Number(fd.get('inspResId'));
+      const res = state.reservations.find(r => r.id === resId);
+      if (!res) { document.getElementById('inspError').style.display = 'block'; return; }
+      const insp = { id: Math.max(...state.inspections.map(i => i.id), 0) + 1, reservationId: resId, facilityName: res.facilityName, facilityCondition: fd.get('inspFacility'), equipmentCondition: fd.get('inspEquipment'), missingItems: fd.get('inspMissing') || '', damagedItems: fd.get('inspDamaged') || '', depositRefund: fd.get('inspRefund'), date: new Date().toISOString().split('T')[0] };
+      state.inspections.push(insp);
+      if (insp.depositRefund === 'full') { res.status = 'Confirmed'; toast('Inspection recorded. Full deposit refund approved.', 'success'); }
+      else if (insp.depositRefund === 'none') { res.status = 'Cancelled'; toast('Inspection recorded. No refund (damage/loss).', 'warning'); }
+      else toast('Inspection recorded. Partial refund approved.', 'info');
+      document.getElementById('inspError').style.display = 'none';
+      this.router('/reservations');
+    };
+
+    const rentalForm = document.getElementById('rentalForm');
+    if (rentalForm) rentalForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(rentalForm);
+      const resId = Number(fd.get('rentalResId'));
+      const res = state.reservations.find(r => r.id === resId);
+      if (!res) { document.getElementById('rentalError').style.display = 'block'; return; }
+      toast(`Equipment rental recorded for Reservation #${resId}.`, 'success');
+      this.router('/reservations');
+    };
+
+    const residForm = document.getElementById('residForm');
+    if (residForm) residForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(residForm);
+      state.residency.push({ id: Math.max(...state.residency.map(r => r.id), 0) + 1, name: fd.get('residName'), address: fd.get('residAddress'), idType: fd.get('residIdType'), idNumber: fd.get('residIdNumber'), status: 'Pending', date: new Date().toISOString().split('T')[0] });
+      toast('Proof of residency submitted for verification.', 'success');
+      this.router('/residency/status');
+    };
+
+    const payForm = document.getElementById('payForm');
+    if (payForm) payForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(payForm);
+      const orNum = fd.get('payOR') || `OR-${new Date().getFullYear()}-${String(Math.floor(Math.random()*900)+100)}`;
+      state.payments.push({ id: Math.max(...state.payments.map(p => p.id), 0) + 1, reservationId: Number(fd.get('payResId')), orNumber: orNum, amount: Number(fd.get('payAmount')), type: fd.get('payType'), status: 'Paid', date: new Date().toISOString().split('T')[0] });
+      const res = state.reservations.find(r => r.id === Number(fd.get('payResId')));
+      if (res) res.status = 'Confirmed';
+      toast(`Payment recorded (${orNum}). Reservation confirmed.`, 'success');
+      this.router('/payments');
+    };
+
+    const refundForm = document.getElementById('refundForm');
+    if (refundForm) refundForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(refundForm);
+      toast(`Security deposit refund of ₱${fd.get('refundAmount')} processed.`, 'success');
+      this.router('/payments');
+    };
+
+    const facForm = document.getElementById('facForm');
+    if (facForm) facForm.onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(facForm);
+      const f = { id: Math.max(...state.facilities.map(x => x.id), 0) + 1, name: fd.get('facName'), type: fd.get('facType'), capacity: Number(fd.get('facCapacity')), rate: Number(fd.get('facRate')), image: 'placeholder.png', available: true };
+      state.facilities.push(f);
+      document.getElementById('facModal').style.display = 'none';
+      toast(`Facility "${esc(f.name)}" added.`, 'success');
+      this.router('/facilities');
+    };
+
+    const eqForm = document.getElementById('eqForm');
+    if (eqForm) eqForm.onsubmit = (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(eqForm);
+      const equip = { id: Math.max(...state.equipment.map(x => x.id), 0) + 1, name: fd.get('eqName'), type: fd.get('eqType'), qty: Number(fd.get('eqQty')), rate: Number(fd.get('eqRate')), image: 'placeholder.png', available: true };
+      state.equipment.push(equip);
+      document.getElementById('eqModal').style.display = 'none';
+      toast(`Equipment "${esc(e.name)}" added.`, 'success');
+      this.router('/equipment');
+    };
+  },
+
+  pageLogin() {
+    return `<div class="login-page" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--background-default);padding:var(--spacing-6);"><div class="mui-card" style="width:100%;max-width:420px;"><div style="padding:var(--spacing-8) var(--spacing-6) var(--spacing-4) var(--spacing-6);text-align:center;"><div class="mui-avatar" style="width:56px;height:56px;font-size:1.5rem;margin:0 auto var(--spacing-4);background-color:var(--primary);"><img src="src/images/homeicon.png" style="width:100%;height:100%;object-fit:cover;" /></div><h1 class="mui-h1" style="font-size:1.75rem;color:var(--primary-dark);margin-bottom:var(--spacing-2);">Barangay Facility Reservation</h1><p class="mui-subtitle1">Sign in to access the reservation system</p></div><div id="loginError" class="mui-alert mui-alert-error" style="display:none;margin:0 var(--spacing-6);">Please complete all fields to sign in.</div><form id="loginForm" style="padding:0 var(--spacing-6) var(--spacing-6);"><div class="form-field"><label>Full Name</label><input type="text" name="name" class="mui-textfield-input" required /></div><div class="form-field"><label>Email Address</label><input type="email" name="email" class="mui-textfield-input" required /></div><div class="form-field"><label>Password</label><input type="password" name="password" class="mui-textfield-input" required /></div><div class="form-field"><label>Register as</label><select name="role" class="mui-select-input"><option value="resident">Resident</option><option value="staff">Barangay Staff</option><option value="admin">Administrator</option></select></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;">Sign In</button></form><div style="padding:0 var(--spacing-6) var(--spacing-6);text-align:center;margin-top:var(--spacing-3);"><p class="mui-caption" style="margin-bottom:var(--spacing-2);">New to the barangay system? <a href="#" onclick="app.router('/login'); return false;" style="color:var(--primary);font-weight:500;">Register as resident</a></p></div></div></div>`;
+  },
+  pageDashboard() {
+    const role = state.user?.role || 'resident';
+    const totalRev = state.payments.filter(p => p.status === 'Paid').reduce((s,p) => s + p.amount, 0);
+    const pendingRefunds = state.inspections.filter(i => i.depositRefund === 'none').length;
+    const util = Math.round((state.facilities.filter(f => f.available).length / state.facilities.length) * 100);
+    const cards = role === 'resident'
+      ? [ { title: 'Upcoming Reservations', value: state.reservations.filter(r => r.status !== 'Cancelled').length, icon: '📅', path: '/reservations' }, { title: 'Pending Payments', value: state.reservations.filter(r => r.status === 'Pending Payment').length, icon: '🧾', path: '/reservations' }, { title: 'Rented Equipment', value: state.reservations.reduce((s,r) => s + r.equipment.length, 0), icon: '📦', path: '/equipment' } ]
+      : role === 'staff'
+        ? [ { title: 'Pending Inspections', value: state.inspections.length, icon: '✅', path: '/inspection' }, { title: "Today's Reservations", value: state.reservations.filter(r => r.date === new Date().toISOString().split('T')[0]).length, icon: '📅', path: '/reservations' }, { title: 'Equipment Check-outs', value: state.equipment.reduce((s,e) => s + (100 - e.qty), 0), icon: '📦', path: '/equipment' } ]
+        : [ { title: 'Total Revenue', value: '₱' + totalRev, icon: '💰', path: '/payments' }, { title: 'Pending Refunds', value: pendingRefunds, icon: '⚠️', path: '/payments/refund' }, { title: 'Facility Utilization', value: util + '%', icon: '📊', path: '/reports' } ];
+    const links = role === 'resident'
+      ? [ ['Check Facility Availability','/facilities/availability'], ['Submit New Reservation','/reservations/add'], ['Rent Event Equipment','/equipment'], ['Upload Proof of Residency','/residency/upload'] ]
+      : role === 'staff'
+        ? [ ['Manage Facilities','/facilities'], ['View Reservations','/reservations'], ['Record Inspection','/inspection'], ['Equipment Management','/equipment'] ]
+        : [ ['Facility Management','/facilities'], ['Confirm Reservations','/reservations'], ['Record Payments','/payments/add'], ['Verify Residency','/residency/verify'], ['Generate Reports','/reports'] ];
+    return `<div class="page"><div class="breadcrumbs"><span>Dashboard</span></div><div class="page-header"><div><h1 class="mui-h1">Dashboard</h1><p class="mui-subtitle1">Welcome back, ${esc(state.user?.name || 'User')} (${ROLES[role]})</p></div></div><div class="grid">${cards.map(c => `<div class="stat-card"><div><div class="mui-caption">${esc(c.title)}</div><div class="stat-value">${esc(c.value)}</div></div><div class="stat-icon stat-icon-${c.icon === '💰' ? 'success' : c.icon === '📊' ? 'info' : c.icon === '⚠️' ? 'warning' : 'info'}">${esc(c.icon)}</div></div>`).join('')}</div><div style="margin-top:var(--spacing-8);"><h3 class="mui-h3" style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:var(--spacing-3);">Quick Actions</h3><div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px,1fr));">${links.map(([l,p]) => `<div class="mui-card" style="cursor:pointer;" onclick="app.router('${p}')"><div class="mui-card-content" style="padding:var(--spacing-4);"><h3 class="mui-h3" style="font-size:0.9375rem;margin-bottom:var(--spacing-2);color:var(--text-primary);">${esc(l)}</h3><p class="mui-caption">Tap to open</p></div></div>`).join('')}</div></div><div class="mui-card" style="margin-top:var(--spacing-6);height:160px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--divider);color:var(--text-secondary);">Facility availability calendar preview</div></div>`;
+  },
+  breadcrumbs(items) { return `<div class="breadcrumbs">${items.map((it,i) => i > 0 ? `<span>/</span> <a href="#${it.path}" onclick="app.router('${it.path}'); return false;">${esc(it.label)}</a>` : `<span>${esc(it.label)}</span>`).join(' ')}</div>`; },
+  header(title, subtitle) { return `<div class="page-header"><div><h1 class="mui-h1">${esc(title)}</h1>${subtitle ? `<p class="mui-subtitle1">${esc(subtitle)}</p>` : ''}</div></div>`; },
+
+  pageFacilities() {
+    const role = state.user?.role || 'resident';
+    const canManage = ['admin','staff'].includes(role);
+    const rows = state.facilities.map(f => `<tr><td><span class="mui-chip mui-chip-size-small mui-chip-color-default">#${f.id}</span></td><td><div class="img-placeholder"><img src="${esc(f.image)}" alt="${esc(f.name)}" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 48 48%27%3E%3Crect width%3D%2748%27 height%3D%2748%27 fill%3D%27%23f3f4f6%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%236b7280%27 font-size%3D%2712%27 font-family%3D%27Arial%27%3E${esc(f.name[0])}%3C/text%3E%3C/svg%3E';"></div></td><td><strong>${esc(f.name)}</strong></td><td>${esc(f.type)}</td><td>${f.capacity}</td><td>₱${f.rate}</td><td>${statusChip(f.available ? 'Available' : 'Unavailable')}</td><td>${canManage ? `<button class="mui-button mui-button-text mui-button-size-small" onclick="app.editFacility(${f.id})">Edit</button>` : ''}${canManage ? `<button class="mui-button mui-button-text mui-button-size-small mui-button-contained-error" style="color:#fff;background-color:var(--error);" onclick="app.deleteFacility(${f.id})">Delete</button>` : ''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ' Barangay')}" target="_blank" rel="noopener" class="mui-button mui-button-text mui-button-size-small" style="color:var(--primary);">View Location</a></td></tr>`).join('');
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Facilities',path:'/facilities'}])}${this.header('Facility Management', 'Add, view, update, and remove barangay facilities.')}<div style="display:flex; gap:var(--spacing-2); align-items:center; margin-bottom:var(--spacing-4);"><input type="text" id="facilitySearch" placeholder="Search facilities by name or type..." style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);width:340px;font-size:0.875rem;" onkeyup="app.renderFacilities()" />${canManage ? `<button class="mui-button mui-button-contained" onclick="app.openFacilityForm()">+ Add Facility</button>` : ''}</div><table class="mui-table"><thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Type</th><th>Capacity</th><th>Rate (per use)</th><th>Status</th><th>Actions</th></tr></thead><tbody id="facilityRows">${rows || `<tr><td colspan="7" class="empty">No facilities found.</td></tr>`}</tbody></table><div id="facModal" class="modal-overlay" style="display:none;"><div class="modal mui-dialog-paper"><div class="modal-header mui-dialog-title"><h3 id="facModalTitle">Add Facility</h3><button class="modal-close" onclick="app.closeFacilityForm()">&times;</button></div><div class="modal-body"><form id="facForm"><div class="form-field"><label>Facility Name</label><input type="text" id="facName" class="mui-textfield-input" required /></div><div class="form-field"><label>Type (e.g. Function Hall)</label><input type="text" id="facType" class="mui-textfield-input" required /></div><div class="form-field"><label>Capacity</label><input type="number" id="facCapacity" class="mui-textfield-input" required /></div><div class="form-field"><label>Rate (per use)</label><input type="number" id="facRate" class="mui-textfield-input" required /></div></form></div><div class="modal-footer mui-dialog-actions"><button class="mui-button mui-button-text" onclick="app.closeFacilityForm()">Cancel</button><button class="mui-button mui-button-contained" onclick="app.saveFacility()">Save Facility</button></div></div></div></div>`;
+  },
+  renderFacilities() {
+    const q = document.getElementById('facilitySearch')?.value?.toLowerCase() || '';
+    const filtered = state.facilities.filter(f => f.name.toLowerCase().includes(q) || f.type.toLowerCase().includes(q));
+    document.getElementById('facilityRows').innerHTML = filtered.map(f => `<tr><td><span class="mui-chip mui-chip-size-small mui-chip-color-default">#${f.id}</span></td><td><div class="img-placeholder"><img src="${esc(f.image)}" alt="${esc(f.name)}" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 48 48%27%3E%3Crect width%3D%2748%27 height%3D%2748%27 fill%3D%27%23f3f4f6%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%236b7280%27 font-size%3D%2712%27 font-family%3D%27Arial%27%3E${esc(f.name[0])}%3C/text%3E%3C/svg%3E';"></div></td><td><strong>${esc(f.name)}</strong></td><td>${esc(f.type)}</td><td>${f.capacity}</td><td>₱${f.rate}</td><td>${statusChip(f.available ? 'Available' : 'Unavailable')}</td><td></td></tr>`).join('');
+  },
+  openFacilityForm() { document.getElementById('facModal').style.display = 'flex'; document.getElementById('facModalTitle').textContent = 'Add Facility'; document.getElementById('facForm').reset(); },
+  closeFacilityForm() { document.getElementById('facModal').style.display = 'none'; },
+  saveFacility() { document.getElementById('facForm').onsubmit(new Event('submit')); },
+  editFacility(id) { const f = state.facilities.find(x => x.id === id); document.getElementById('facName').value = f.name; document.getElementById('facType').value = f.type; document.getElementById('facCapacity').value = f.capacity; document.getElementById('facRate').value = f.rate; document.getElementById('facModalTitle').textContent = 'Edit Facility'; document.getElementById('facModal').style.display = 'flex'; },
+  deleteFacility(id) { this.confirm('Delete this facility?', () => { state.facilities = state.facilities.filter(f => f.id !== id); this.router('/facilities'); toast('Facility deleted.', 'info'); }); },
+
+  pageFacilityAvailability() {
+    const facilityDescriptions = {
+      1: 'Spacious function hall ideal for assemblies, celebrations, and indoor events.',
+      2: 'Open basketball court perfect for sports tournaments and community gatherings.',
+      3: 'Multipurpose hall suited for day care activities, feeding programs, and small meetings.',
+    };
+    const availableFacilities = state.facilities; // all facilities
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Check Availability',path:'/facilities/availability'}])}${this.header('Check Facility Availability', 'Pick a date and reserve an available facility.')}<div style="margin-bottom:var(--spacing-6);"><label class="mui-caption" style="font-weight:500;color:var(--text-primary);">Select Date</label> <input type="date" id="availDate" value="${state.selectedDate}" onchange="state.selectedDate=this.value;" style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);font-size:0.875rem;margin-left:var(--spacing-2);" /></div><div class="facility-grid">${availableFacilities.map(f => `<div class="facility-card"><span class="mui-chip mui-chip-size-small mui-chip-color-default" style="position:absolute;top:var(--spacing-2);right:var(--spacing-2);z-index:2;">#${f.id}</span><div class="img-placeholder" style="height:160px;"><img src="placeholder.png" alt="${esc(f.name)}" style="width:100%;height:100%;object-fit:cover;" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 200 160%27%3E%3Crect width%3D%27200%27 height%3D%27160%27 fill%3D%27%23f3f4f6%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%236b7280%27 font-size%3D%2714%27 font-family%3D%27Arial%27%3E${esc(f.name[0])}%3C/text%3E%3C/svg%3E';" /></div><div class="facility-body"><h3>${esc(f.name)}</h3><p class="mui-body2">${facilityDescriptions[f.id] || ''}</p><p><strong>${esc(f.type)}</strong> &bull; Capacity: ${f.capacity}</p><div class="facility-rate">₱${f.rate} per use</div><span class="mui-chip mui-chip-size-small ${f.available ? 'mui-chip-color-success' : 'mui-chip-color-error'}">${f.available ? 'Available' : 'Unavailable'}</span></div><div class="facility-actions"><button class="mui-button mui-button-contained ${f.available ? '' : 'mui-button-contained-error'}" style="width:100%;${!f.available ? 'disabled' : ''}font-size:0.875rem;" onclick="app.router('/reservations/add?facilityId=${f.id}&date=' + encodeURIComponent(state.selectedDate))">${f.available ? 'Reserve Now' : 'Unavailable'}</button><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ' Barangay')}" target="_blank" rel="noopener" class="mui-button mui-button-outlined mui-button-text mui-button-size-small" style="width:100%;font-size:0.875rem;border-color:var(--divider);color:var(--primary);margin-top:var(--spacing-2);">View Location</a></div></div>`).join('')}</div><p class="mui-caption" style="text-align:center;margin-top:var(--spacing-4);">Available time slots: 8:00 AM - 12:00 PM, 1:00 PM - 5:00 PM, 6:00 PM - 10:00 PM</p></div>`;
+  },
+
+  pageReservations() {
+    const role = state.user?.role || 'resident';
+    const isResident = role === 'resident';
+    const rows = state.reservations.map(r => `<tr><td>#${r.id}</td><td>${esc(r.facilityName)}</td><td>${r.date}</td><td>${r.timeSlot}</td><td>${esc(r.purpose)}</td><td>₱${r.payment}</td><td>${statusChip(r.status)}</td><td><a href="#/reservations/${r.id}" onclick="app.router('/reservations/${r.id}'); return false;" class="mui-button mui-button-text mui-button-size-small">View</a>${r.status === 'Pending Payment' && !isResident ? `<button class="mui-button mui-button-contained mui-button-size-small mui-button-contained-success" onclick="app.confirmReservation(${r.id})">Confirm</button>` : ''}${r.status !== 'Cancelled' ? `<button class="mui-button mui-button-contained mui-button-size-small mui-button-contained-error" onclick="app.cancelReservation(${r.id})">Cancel</button>` : ''}</td></tr>`).join('');
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Reservations',path:'/reservations'}])}${this.header('Reservation Management', 'Submit, view, confirm, and cancel reservations with a 3-day payment deadline.')}<div style="display:flex; gap:var(--spacing-2); align-items:center; margin-bottom:var(--spacing-4);"><input type="text" id="resSearch" placeholder="Search reservations..." style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);width:300px;font-size:0.875rem;" onkeyup="app.renderReservations()" /></div><table class="mui-table"><thead><tr><th>ID</th><th>Facility</th><th>Date</th><th>Time Slot</th><th>Purpose</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="reservationRows">${rows || `<tr><td colspan="8" class="empty">No reservations found.</td></tr>`}</tbody></table></div>`;
+  },
+  renderReservations() {
+    const q = document.getElementById('resSearch')?.value?.toLowerCase() || '';
+    const filtered = state.reservations.filter(r => r.facilityName.toLowerCase().includes(q) || r.purpose.toLowerCase().includes(q) || r.status.toLowerCase().includes(q));
+    document.getElementById('reservationRows').innerHTML = filtered.map(r => `<tr><td>#${r.id}</td><td>${esc(r.facilityName)}</td><td>${r.date}</td><td>${r.timeSlot}</td><td>${esc(r.purpose)}</td><td>₱${r.payment}</td><td>${statusChip(r.status)}</td><td></td></tr>`).join('');
+  },
+  pageReservationForm() {
+    const qs = new URLSearchParams(window.location.hash.split('?')[1]);
+    const facilityId = qs.get('facilityId');
+    const defaultDate = qs.get('date') || new Date().toISOString().split('T')[0];
+    const fac = state.facilities.find(f => f.id === Number(facilityId));
+    return `<div class="page page-narrow" style="max-width:760px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'New Reservation',path:'/reservations/add'}])}${this.header('New Reservation', '3-day payment deadline for over-the-counter settlement before automatic cancellation.')}<div id="resFormError" class="mui-alert mui-alert-error" style="display:none;">Please fill in all required fields and accept the terms.</div><form id="resForm"><div class="stepper"><div class="step"><div class="step-circle done">1</div><div class="step-label done">Facility</div></div><div class="step-line done"></div><div class="step"><div class="step-circle active">2</div><div class="step-label active">Details</div></div><div class="step-line"></div><div class="step"><div class="step-circle">3</div><div class="step-label">Submit</div></div></div><div class="form-group"><legend>Facility Details</legend><div class="form-row"><div class="form-field"><label>Facility</label><select id="resFacility" class="mui-select-input"><option value="">-- Select Facility --</option>${state.facilities.map(f => `<option value="${f.id}" ${fac && f.id === fac.id ? 'selected' : ''}>${esc(f.name)} (₱${f.rate}/use)</option>`).join('')}</select></div><div class="form-field"><label>Reservation Date</label><input type="date" id="resDate" class="mui-textfield-input" value="${defaultDate}" /></div><div class="form-field"><label>Time Slot</label><select id="resTimeSlot" class="mui-select-input"><option value="">-- Select Time Slot --</option><option value="8:00 AM - 12:00 PM">8:00 AM - 12:00 PM</option><option value="1:00 PM - 5:00 PM">1:00 PM - 5:00 PM</option><option value="6:00 PM - 10:00 PM">6:00 PM - 10:00 PM</option></select></div></div><div class="form-field" style="margin-top:var(--spacing-2);"><label>Purpose of Event</label><textarea id="resPurpose" class="mui-textfield-input" rows="2"></textarea></div></div><div class="form-group"><legend>Resident Information</legend><div class="form-row"><div class="form-field"><label>Full Name</label><input type="text" id="resName" class="mui-textfield-input" required /></div><div class="form-field"><label>Address (for residency verification)</label><input type="text" id="resAddress" class="mui-textfield-input" /></div></div></div><div class="form-group"><legend>Equipment Rental (Optional)</legend><div style="display:flex; flex-wrap:wrap; gap:var(--spacing-2);" id="resEquipments">${state.equipment.map(eq => `<label class="mui-checkbox" style="width:auto;"><input type="checkbox" value="${eq.id}" /> ${esc(eq.name)} <span class="mui-caption" style="font-weight:400;">(₱${eq.rate}/unit) x ${eq.qty} available</span></label>`).join('')}</div><div class="mui-checkbox" style="margin-top:var(--spacing-2);"><input type="checkbox" id="resResidency" /> <label>I have proof of residency for local discount</label></div></div><div class="mui-checkbox" style="margin-top:var(--spacing-2);"><input type="checkbox" id="resTerms" required /> <label>I understand payment must be settled in person at the Barangay Treasurer's Office within 3 days, otherwise the reservation will be automatically cancelled.</label></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;margin-top:var(--spacing-2);">Submit Reservation Request</button></form><p style="text-align:center;margin-top:var(--spacing-4);"><a href="#/facilities/availability" onclick="app.router('/facilities/availability'); return false;" style="color:var(--primary);">&larr; Check availability first</a></p></div>`;
+  },
+  pageReservationDetail() {
+    const id = Number(window.location.hash.split('/').pop().split('?')[0]);
+    const r = state.reservations.find(x => x.id === id);
+    if (!r) return `<div class="page"><div class="empty"><h3>Reservation not found</h3><p>The reservation you're looking for doesn't exist.</p><button class="mui-button mui-button-contained" onclick="app.router('/reservations')">Back to Reservations</button></div></div>`;
+    const insp = state.inspections.find(i => i.reservationId === id);
+    return `<div class="page page-narrow" style="max-width:760px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Reservations',path:'/reservations'},{label:`Reservation #${r.id}`,path:'/reservations/'+id}])}${this.header(`Reservation #${r.id}`, 'View reservation details and payment status.')}<div class="mui-card"><div class="mui-card-content"><div style="display:grid; grid-template-columns: 1fr 1fr; gap:var(--spacing-6);"><div><p><strong>Facility:</strong> ${esc(r.facilityName)}</p><p><strong>Date:</strong> ${r.date}</p><p><strong>Time Slot:</strong> ${r.timeSlot}</p><p><strong>Purpose:</strong> ${esc(r.purpose)}</p><p><strong>Resident:</strong> ${esc(r.residentName)}</p></div><div><p><strong>Facility Fee:</strong> ₱${r.payment}</p><p><strong>Security Deposit:</strong> ₱${r.deposit}</p><p><strong>Status:</strong> ${statusChip(r.status)}</p>${r.orNumber ? `<p><strong>Official Receipt:</strong> ${r.orNumber}</p>` : ''}${r.deadline ? `<p><strong>Payment Deadline:</strong> ${r.deadline}</p>` : ''}</div></div></div></div><div style="margin-top:var(--spacing-4);"><h3 class="mui-h3" style="font-size:0.9375rem;margin-bottom:var(--spacing-2);">Rented Equipment</h3>${r.equipment && r.equipment.length ? r.equipment.map(e => `<span class="mui-chip mui-chip-size-small mui-chip-color-primary" style="margin-right:var(--spacing-1);margin-bottom:var(--spacing-2);display:inline-block;">${esc(e.name)} x${e.qty}</span>`).join('') : '<span style="color:var(--text-secondary);">None</span>'}</div><div style="display:flex; gap:var(--spacing-2); margin-top:var(--spacing-6);"><a href="#/reservations" onclick="app.router('/reservations'); return false;" class="mui-button mui-button-text">Back to List</a>${r.status === 'Pending Payment' ? `<button class="mui-button mui-button-contained mui-button-contained-error" onclick="app.cancelReservation(${r.id})">Cancel Reservation</button>` : ''}${!insp && r.status === 'Confirmed' ? `<button class="mui-button mui-button-contained mui-button-contained-secondary" onclick="app.router('/inspection?resId=${r.id}')">Record Inspection</button>` : ''}</div></div>`;
+  },
+  confirmReservation(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (r && r.status === 'Pending Payment') { r.status = 'Confirmed'; r.orNumber = `OR-2026-${String(id).padStart(3,'0')}`; state.payments.push({ id: Math.max(...state.payments.map(p => p.id), 0) + 1, reservationId: id, orNumber: r.orNumber, amount: r.payment, type: 'Facility Fee', status: 'Paid', date: new Date().toISOString().split('T')[0] }); toast(`Reservation #${id} confirmed. Official Receipt ${r.orNumber} issued.`, 'success'); }
+    this.router('/reservations');
+  },
+  cancelReservation(id) { this.confirm('Cancel this reservation?', () => { state.reservations = state.reservations.map(r => r.id === id ? { ...r, status: 'Cancelled' } : r); toast('Reservation cancelled.', 'info'); this.router('/reservations'); }); },
+
+  pageEquipment() {
+    const rows = state.equipment.map(e => `<tr><td><span class="mui-chip mui-chip-size-small mui-chip-color-default">#${e.id}</span></td><td><div class="img-placeholder"><img src="${esc(e.image)}" alt="${esc(e.name)}" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 48 48%27%3E%3Crect width%3D%2748%27 height%3D%2748%27 fill%3D%27%23f3f4f6%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%236b7280%27 font-size%3D%2712%27 font-family%3D%27Arial%27%3E${esc(e.name[0])}%3C/text%3E%3C/svg%3E';"></div></td><td><strong>${esc(e.name)}</strong></td><td>${esc(e.type)}</td><td>${e.qty}</td><td>₱${e.rate}</td><td><button class="mui-button mui-button-text mui-button-size-small" onclick="app.editEquipment(${e.id})">Edit</button><button class="mui-button mui-button-text mui-button-size-small mui-button-contained-error" style="color:#fff;background-color:var(--error);" onclick="app.deleteEquipment(${e.id})">Delete</button></td></tr>`).join('');
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Equipment',path:'/equipment'}])}${this.header('Equipment Management', 'Add, view, update, and remove rentable equipment.')}<div style="display:flex; gap:var(--spacing-2); align-items:center; margin-bottom:var(--spacing-4);"><input type="text" id="eqSearch" placeholder="Search equipment by name or type..." style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);width:340px;font-size:0.875rem;" onkeyup="app.renderEquipment()" /><button class="mui-button mui-button-contained" onclick="app.openEquipmentForm()">+ Add Equipment</button></div><table class="mui-table"><thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Type</th><th>Qty Available</th><th>Rate (per unit)</th><th>Actions</th></tr></thead><tbody id="equipmentRows">${rows || `<tr><td colspan="6" class="empty">No equipment found.</td></tr>`}</tbody></table><div id="eqModal" class="modal-overlay" style="display:none;"><div class="modal mui-dialog-paper"><div class="modal-header mui-dialog-title"><h3 id="eqModalTitle">Add Equipment</h3><button class="modal-close" onclick="app.closeEquipmentForm()">&times;</button></div><div class="modal-body"><form id="eqForm"><div class="form-field"><label>Equipment Name</label><input type="text" id="eqName" class="mui-textfield-input" required /></div><div class="form-field"><label>Type</label><input type="text" id="eqType" class="mui-textfield-input" required /></div><div class="form-field"><label>Quantity</label><input type="number" id="eqQty" class="mui-textfield-input" required /></div><div class="form-field"><label>Rate (per unit)</label><input type="number" id="eqRate" class="mui-textfield-input" required /></div></form></div><div class="modal-footer mui-dialog-actions"><button class="mui-button mui-button-text" onclick="app.closeEquipmentForm()">Cancel</button><button class="mui-button mui-button-contained" onclick="app.saveEquipment()">Save Equipment</button></div></div></div></div>`;
+  },
+  renderEquipment() {
+    const q = document.getElementById('eqSearch')?.value?.toLowerCase() || '';
+    const filtered = state.equipment.filter(e => e.name.toLowerCase().includes(q) || e.type.toLowerCase().includes(q));
+    document.getElementById('equipmentRows').innerHTML = filtered.map(e => `<tr><td><span class="muithis.onerror=null;-chip mui-chip-size-small mui-chip-color-default">#${e.id}</span></td><td><div class="img-placeholder"><img src="${esc(e.image)}" alt="${esc(e.name)}" onerror=" this.src='data:image/svg+xml,%3Csvg xmlns%3D%27http://www.w3.org/2000/svg%27 viewBox%3D%270 0 48 48%27%3E%3Crect width%3D%2748%27 height%3D%2748%27 fill%3D%27%23f3f4f6%27/%3E%3Ctext x%3D%2750%25%27 y%3D%2750%25%27 dominant-baseline%3D%27middle%27 text-anchor%3D%27middle%27 fill%3D%27%236b7280%27 font-size%3D%2712%27 font-family%3D%27Arial%27%3E${esc(e.name[0])}%3C/text%3E%3C/svg%3E';"></div></td><td><strong>${esc(e.name)}</strong></td><td>${esc(e.type)}</td><td>${e.qty}</td><td>₱${e.rate}</td><td></td></tr>`).join('');
+  },
+  openEquipmentForm() { document.getElementById('eqModal').style.display = 'flex'; document.getElementById('eqModalTitle').textContent = 'Add Equipment'; document.getElementById('eqForm').reset(); },
+  closeEquipmentForm() { document.getElementById('eqModal').style.display = 'none'; },
+  saveEquipment() { document.getElementById('eqForm').onsubmit(new Event('submit')); },
+  editEquipment(id) { const e = state.equipment.find(x => x.id === id); document.getElementById('eqName').value = e.name; document.getElementById('eqType').value = e.type; document.getElementById('eqQty').value = e.qty; document.getElementById('eqRate').value = e.rate; document.getElementById('eqModalTitle').textContent = 'Edit Equipment'; document.getElementById('eqModal').style.display = 'flex'; },
+  deleteEquipment(id) { this.confirm('Delete this equipment?', () => { state.equipment = state.equipment.filter(e => e.id !== id); this.router('/equipment'); toast('Equipment deleted.', 'info'); }); },
+
+  pageEquipmentRental() {
+    return `<div class="page page-narrow" style="max-width:800px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Equipment Rental',path:'/equipment/rental'}])}${this.header('Record Equipment Rental', 'Link equipment to a facility reservation.')}<div id="rentalError" class="mui-alert mui-alert-error" style="display:none;">Reservation not found. Please enter a valid Reservation ID.</div><form id="rentalForm"><div class="form-field"><label>Reservation ID</label><input type="text" id="rentalResId" class="mui-textfield-input" placeholder="e.g. 101" /></div><button type="submit" class="mui-button mui-button-contained" style="margin-top:var(--spacing-2);">Link Equipment to Reservation</button></form><div style="margin-top:var(--spacing-8);"><h3 class="mui-h3" style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:var(--spacing-3);">Available Equipment</h3><table class="mui-table"><thead><tr><th>Name</th><th>Type</th><th>Qty Available</th><th>Rate (per unit)</th><th>Action</th></tr></thead><tbody>${state.equipment.map(e => `<tr><td>${esc(e.name)}</td><td>${esc(e.type)}</td><td>${e.qty}</td><td>₱${e.rate}</td><td><button class="mui-button mui-button-text mui-button-size-small" onclick="app.rentEquipment(${e.id})">Rent</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  },
+  rentEquipment(id) { const e = state.equipment.find(x => x.id === id); this.confirm(`Rent ${esc(e.name)}?`, () => { e.qty = Math.max(0, e.qty - 1); toast(`Rented ${esc(e.name)}. Quantity reduced.`, 'success'); this.router('/equipment'); }); },
+
+  pageInspection() {
+    const qs = new URLSearchParams(window.location.hash.split('?')[1]);
+    const resId = qs.get('resId');
+    return `<div class="page page-narrow" style="max-width:720px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Inspection Report',path:'/inspection'}])}${this.header('Facility & Equipment Inspection', 'Record condition after event and decide on the security deposit refund.')}<div id="inspError" class="mui-alert mui-alert-error" style="display:none;">Reservation not found.</div><form id="inspForm"><div class="form-field"><label>Reservation ID</label><input type="text" id="inspResId" class="mui-textfield-input" value="${resId || ''}" /></div><div class="form-field"><label>Facility Condition After Event</label><textarea id="inspFacility" class="mui-textfield-input" rows="3" required placeholder="Describe the condition of the facility..."></textarea></div><div class="form-field"><label>Equipment Condition After Event</label><textarea id="inspEquipment" class="mui-textfield-input" rows="3" required placeholder="Describe the condition of rented equipment..."></textarea></div><div class="form-field"><label>Missing Items (if any)</label><input type="text" id="inspMissing" class="mui-textfield-input" placeholder="e.g. 2 chairs" /></div><div class="form-field"><label>Damaged Items (if any)</label><input type="text" id="inspDamaged" class="mui-textfield-input" placeholder="e.g. 1 table leg" /></div><div class="form-field"><label>Deposit Refund Decision</label><select id="inspRefund" class="mui-select-input"><option value="full">Full Refund (no damage)</option><option value="partial">Partial Refund (damage deduction)</option><option value="none">No Refund (major damage/loss)</option></select></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;margin-top:var(--spacing-2);">Record Inspection Report</button></form></div>`;
+  },
+
+  pagePayments() {
+    const rows = state.payments.map(p => `<tr><td>${esc(p.orNumber)}</td><td>#${p.reservationId}</td><td>${esc(p.type)}</td><td>₱${p.amount}</td><td>${p.date}</td><td>${statusChip(p.status)}</td></tr>`).join('');
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Payments',path:'/payments'}])}${this.header('Payments & Security Deposits', 'Record over-the-counter payments and Official Receipts issued at the Barangay Hall.')}<div style="display:flex; gap:var(--spacing-2); align-items:center; margin-bottom:var(--spacing-4);"><input type="text" id="paySearch" placeholder="Search payments..." style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);width:300px;font-size:0.875rem;" onkeyup="app.renderPayments()" /><button class="mui-button mui-button-contained" onclick="app.router('/payments/add')">+ Record Payment</button></div><table class="mui-table"><thead><tr><th>OR / Deposit No.</th><th>Reservation</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody id="paymentRows">${rows || `<tr><td colspan="6" class="empty">No payment records found.</td></tr>`}</tbody></table></div>`;
+  },
+  renderPayments() {
+    const q = document.getElementById('paySearch')?.value?.toLowerCase() || '';
+    const filtered = state.payments.filter(p => p.orNumber.toLowerCase().includes(q) || p.type.toLowerCase().includes(q));
+    document.getElementById('paymentRows').innerHTML = filtered.map(p => `<tr><td>${esc(p.orNumber)}</td><td>#${p.reservationId}</td><td>${esc(p.type)}</td><td>₱${p.amount}</td><td>${p.date}</td><td>${statusChip(p.status)}</td></tr>`).join('');
+  },
+  pagePaymentForm() {
+    return `<div class="page page-narrow" style="max-width:600px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Payments',path:'/payments'},{label:'Record Payment',path:'/payments/add'}])}${this.header('Record Payment', 'Record over-the-counter cash payment and Official Receipt number.')}<form id="payForm"><div class="form-field"><label>Reservation ID</label><input type="text" id="payResId" class="mui-textfield-input" placeholder="e.g. 102" required /></div><div class="form-field"><label>Official Receipt Number</label><input type="text" id="payOR" class="mui-textfield-input" placeholder="e.g. OR-2026-001" /></div><div class="form-field"><label>Type</label><select id="payType" class="mui-select-input"><option value="Facility Fee">Facility Fee</option><option value="Security Deposit">Security Deposit</option><option value="Equipment Rental">Equipment Rental</option></select></div><div class="form-field"><label>Amount (₱)</label><input type="number" id="payAmount" class="mui-textfield-input" required /></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;margin-top:var(--spacing-2);">Record Payment</button></form></div>`;
+  },
+  pageRefundForm() {
+    return `<div class="page page-narrow" style="max-width:600px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Payments',path:'/payments'},{label:'Deposit Refunds',path:'/payments/refund'}])}${this.header('Security Deposit Refund', 'Record cash refund after post-event inspection and damage deductions.')}<form id="refundForm"><div class="form-field"><label>Reservation ID</label><input type="text" id="refundResId" class="mui-textfield-input" placeholder="e.g. 101" required /></div><div class="form-field"><label>Refund Amount (₱)</label><input type="number" id="refundAmount" class="mui-textfield-input" required /></div><div class="form-field"><label>Reason</label><select id="refundReason" class="mui-select-input"><option value="full">Full refund (no damage)</option><option value="partial">Partial refund (damage deduction)</option><option value="none">No refund (major damage/loss)</option></select></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;margin-top:var(--spacing-2);">Process Refund</button></form></div>`;
+  },
+
+  pageResidencyUpload() {
+    return `<div class="page page-narrow" style="max-width:600px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Proof of Residency',path:'/residency/upload'}])}${this.header('Upload Proof of Residency', 'Submit proof to qualify for local facility rental discounts.')}<form id="residForm"><div class="form-field"><label>Full Name</label><input type="text" id="residName" class="mui-textfield-input" required /></div><div class="form-field"><label>Barangay Address</label><input type="text" id="residAddress" class="mui-textfield-input" required /></div><div class="form-field"><label>ID Type</label><select id="residIdType" class="mui-select-input" required><option value="">-- Select ID Type --</option><option value="Barangay Clearance">Barangay Clearance</option><option value="Voter's ID">Voter's ID</option><option value="Utility Bill">Utility Bill</option><option value="Other Government ID">Other Government ID</option></select></div><div class="form-field"><label>ID Number</label><input type="text" id="residIdNumber" class="mui-textfield-input" required /></div><div style="display:flex; align-items:center; gap:var(--spacing-3); margin:var(--spacing-4) 0;"><div style="width:48px;height:48px;border-radius:var(--mui-shape-border-radius);background:#e3f2fd;color:var(--info);display:flex;align-items:center;justify-content:center;font-size:1.25rem;">📤</div><div class="mui-body1">Upload scanned/photo copy of ID</div></div><button type="submit" class="mui-button mui-button-contained mui-button-size-large mui-button-block" style="width:100%;">Submit for Verification</button></form></div>`;
+  },
+  pageResidencyVerify() {
+    const rows = state.residency.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${esc(r.idType)}</td><td>${esc(r.idNumber)}</td><td>${statusChip(r.status)}</td><td>${r.date}</td><td><button class="mui-button mui-button-contained mui-button-size-small mui-button-contained-success" onclick="app.verifyResidency(${r.id},'Verified')">Verify</button><button class="mui-button mui-button-contained mui-button-size-small mui-button-contained-error" onclick="app.verifyResidency(${r.id},'Rejected')">Reject</button></td></tr>`).join('');
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Verify Residency',path:'/residency/verify'}])}${this.header('Verify Proof of Residency', 'Review and approve or reject submitted residency documents.')}<input type="text" id="residVerifySearch" placeholder="Search by name..." style="padding:var(--spacing-3) var(--spacing-4);border:1px solid var(--divider);border-radius:var(--mui-shape-border-radius);width:300px;font-size:0.875rem;margin-bottom:var(--spacing-4);" onkeyup="app.renderResidencyVerify()" /><table class="mui-table"><thead><tr><th>Name</th><th>Address</th><th>ID Type</th><th>ID Number</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="residencyVerifyRows">${rows || `<tr><td colspan="7" class="empty">No records found.</td></tr>`}</tbody></table></div>`;
+  },
+  renderResidencyVerify() {
+    const q = document.getElementById('residVerifySearch')?.value?.toLowerCase() || '';
+    const filtered = state.residency.filter(r => r.name.toLowerCase().includes(q));
+    document.getElementById('residencyVerifyRows').innerHTML = filtered.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.address)}</td><td>${esc(r.idType)}</td><td>${esc(r.idNumber)}</td><td>${statusChip(r.status)}</td><td>${r.date}</td><td></td></tr>`).join('');
+  },
+  verifyResidency(id, status) { const r = state.residency.find(x => x.id === id); if (r) { r.status = status; toast(`Residency ${status.toLowerCase()} for ${esc(r.name)}.`, status === 'Verified' ? 'success' : 'warning'); this.router('/residency/verify'); } },
+  pageResidencyStatus() {
+    return `<div class="page page-narrow" style="max-width:600px;margin:0 auto;">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Residency Status',path:'/residency/status'}])}${this.header('Residency Verification Status', 'Check whether your submitted proof of residency has been approved.')}<table class="mui-table" style="width:100%;"><thead><tr><th>Name</th><th>ID Type</th><th>Status</th><th>Date Submitted</th></tr></thead><tbody>${state.residency.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.idType)}</td><td>${statusChip(r.status)}</td><td>${r.date}</td></tr>`).join('')}</tbody></table></div>`;
+  },
+  pageReports() {
+    const totalRev = state.payments.filter(p => p.status === 'Paid').reduce((s,p) => s + p.amount, 0);
+    const facilityUse = state.facilities.map(f => ({ name: f.name, count: state.reservations.filter(r => r.facilityId === f.id).length }));
+    return `<div class="page">${this.breadcrumbs([{label:'Dashboard',path:'/dashboard'},{label:'Reports',path:'/reports'}])}${this.header('Reports', 'Monitor facility usage and rental earnings.')}<div class="grid"><div class="mui-card"><div class="mui-card-content"><div style="width:48px;height:48px;border-radius:var(--mui-shape-border-radius);background:#e3f2fd;color:var(--info);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:var(--spacing-4);">📊</div><h3 class="mui-h3" style="font-size:1rem;margin-bottom:var(--spacing-2);">Facility Usage Report</h3><p class="mui-caption">View how often each facility is booked.</p><table class="mui-table" style="width:100%;margin-top:var(--spacing-4);"><thead><tr><th>Facility</th><th>Bookings</th></tr></thead><tbody>${facilityUse.map(fu => `<tr><td>${esc(fu.name)}</td><td>${fu.count}</td></tr>`).join('')}</tbody></table></div></div><div class="mui-card"><div class="mui-card-content"><div style="width:48px;height:48px;border-radius:var(--mui-shape-border-radius);background:#e8f5e9;color:var(--success);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:var(--spacing-4);">💰</div><h3 class="mui-h3" style="font-size:1rem;margin-bottom:var(--spacing-2);">Rental Earnings Report</h3><p class="mui-caption">View income from facility and equipment rentals.</p><div style="font-size:1.75rem;font-weight:700;color:var(--success);margin-top:var(--spacing-4);">₱${totalRev}</div></div></div></div></div>`;
+  },
+  pageNotFound() { return `<div class="page"><div class="empty"><h3>Page not found</h3><p>The page you're looking for doesn't exist.</p><button class="mui-button mui-button-contained" onclick="app.router('/dashboard')">Return to Dashboard</button></div></div>`; },
+};
+
+/* Init */
+window.addEventListener('hashchange', () => app.router());
+document.getElementById('main').addEventListener('error', (e) => {
+  console.error('Main content error:', e);
+  document.getElementById('main').innerHTML = `
+    <div class="page">
+      <div class="empty">
+        <h3>Content Error</h3>
+        <p>${e.message || 'An error occurred'}</h3>
+        <button class="mui-button mui-button-contained" onclick="location.reload()">Reload</h3>
+      </div>
+    </div>
+  `;
+});
+window.addEventListener('error', (e) => {
+  console.error('Global error:', e.error?.message || e.message);
+  if (main) main.innerHTML = `<div class="page"><div class="empty"><h3>Application Error</h3><p>${esc(e.error?.message || e.message)}</h3><button class="mui-button mui-button-contained" onclick="location.reload()">Reload Page</button></div></div>`;
+});
+try {
+  auth();
+  seed();
+  app.router();
+} catch (e) {
+  console.error('Init error:', e);
+  if (main) main.innerHTML = `<div class="page"><div class="empty"><h3>Init Error</h3><p>${esc(e.message)}</p><button class="mui-button mui-button-contained" onclick="location.reload()">Reload Page</button></div></div>`;
+}
+</script>
+</body>
+</html>
