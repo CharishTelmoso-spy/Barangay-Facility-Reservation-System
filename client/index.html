@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barangay Facility Reservation System</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="root">
+    <div style="font-family:system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:1.5rem;background:#fff;color:#1e293b;border:2px solid #1e40af;border-radius:12px">
+      <h1 style="color:#1e3a8a;font-size:1.25rem">The app has not started</h1>
+      <p>Do not open this HTML file directly or with Live Server. In the project folder, run:</p>
+      <pre style="background:#f1f5f9;padding:.75rem">npm install
+npm start</pre>
+      <p>Keep that terminal open, then visit <a href="http://localhost:3000">http://localhost:3000</a></p>
+      <p id="boot-error" style="color:#b91c1c;word-break:break-word"></p>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('error', function (e) {
+      var box = document.getElementById('boot-error');
+      if (box) box.textContent = 'Error: ' + (e.message || 'could not load ' + (e.target.src || e.target.href));
+    }, true);
+  </script>
+  <script src="/app.js"></script>
+</body>
+</html>

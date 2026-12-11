@@ -1,0 +1,27 @@
+{
+  "name": "barangay-facility-reservation",
+  "version": "2.0.0",
+  "description": "Barangay Facility Reservation System (MongoDB Atlas)",
+  "type": "module",
+  "scripts": {
+    "prestart": "npm run build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "build": "node scripts/build.mjs",
+    "test": "node --env-file-if-exists=.env --test",
+    "migrate:atlas": "node --env-file-if-exists=.env scripts/migrate-to-atlas.mjs",
+    "sample-data": "node --env-file-if-exists=.env server/seed.js --sample"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^7.10.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
