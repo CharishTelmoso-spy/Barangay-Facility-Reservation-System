@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { api, openDocument } from '../api.js';
 import { Badge, Card, Field, Icon, Modal, ReservationDetails, Row, Stats, Table, fmtDate, fmtStamp, peso, ref, slot, useAction, useConfirm, useData } from '../ui.jsx';
 
-const TIMES = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const START_TIMES = Array.from({ length: 33 }, (_, i) => `${String(5 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const END_TIMES = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const earliestDate = () => new Date(Date.now() + 8 * 3600e3 + 4 * 864e5).toISOString().slice(0, 10);
 const timeOptions = (list) => list.map((t) => [t, new Date(`2000-01-01T${t}`).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })]);
 
@@ -36,7 +38,13 @@ function BookingForm({ user, facilities, equipment, existing, initialFacility, o
   const [qty, setQty] = useState({});
   const [avail, setAvail] = useState(null);
   const [act, busy] = useAction();
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => setForm((current) => {
+    const next = { ...current, [k]: e.target.value };
+    if (k === 'start_time' && minutes(next.end_time) < minutes(next.start_time) + 60) {
+      next.end_time = END_TIMES.find((time) => minutes(time) >= minutes(next.start_time) + 60) ?? '22:00';
+    }
+    return next;
+  });
 
   useEffect(() => {
     let live = true;
@@ -69,8 +77,9 @@ function BookingForm({ user, facilities, equipment, existing, initialFacility, o
         options={facilities.map((f) => [f.facility_id, `${f.facility_name} (${peso(f.hourly_rate)}/hr)`])} />
       <div className="grid grid-cols-3 gap-3">
         <Field label="Date" type="date" required min={earliestDate()} value={form.reservation_date} onChange={set('reservation_date')} />
-        <Field label="Start" value={form.start_time} onChange={set('start_time')} options={timeOptions(TIMES.slice(0, -1))} />
-        <Field label="End" value={form.end_time} onChange={set('end_time')} options={timeOptions(TIMES.slice(1))} />
+        <Field label="Start" value={form.start_time} onChange={set('start_time')} options={timeOptions(START_TIMES)} />
+        <Field label="End" value={form.end_time} onChange={set('end_time')}
+          options={timeOptions(END_TIMES.filter((time) => minutes(time) >= minutes(form.start_time) + 60))} />
       </div>
       {avail && (
         <p className={`rounded-lg p-3 text-sm ${conflict ? 'bg-red-50 text-red-800' : 'bg-slate-50'}`}>
@@ -83,7 +92,7 @@ function BookingForm({ user, facilities, equipment, existing, initialFacility, o
           <legend className="text-sm font-bold">Equipment (optional, flat rate per unit per booking)</legend>
           {equipment.filter((e) => e.status === 'Available').map((e) => (
             <label key={e.equipment_id} className="flex items-center justify-between gap-3 text-sm">
-              <span>{e.item_name}<span className="block text-xs text-slate-500">{peso(e.rental_rate_per_unit)} each · {avail ? avail.equipment[e.equipment_id] : '…'} free</span></span>
+              <span>{e.item_name}<span className="block text-xs text-slate-500">{peso(e.rental_rate_per_unit)} each · {avail ? `${avail.equipment[e.equipment_id]} free for this time` : 'Checking availability for this time…'}</span></span>
               <input type="number" min="0" step="1" max={avail?.equipment[e.equipment_id]} className="input !w-24" placeholder="0"
                 value={qty[e.equipment_id] ?? ''} onChange={(ev) => setQty({ ...qty, [e.equipment_id]: ev.target.value })} />
             </label>
@@ -128,9 +137,10 @@ function Browse({ user, go }) {
           </li>
         ))}
       </ol>
-      {!facilities.some((f) => f.status !== 'Inactive') && <p className="card text-center text-sm text-slate-500">No facilities have been added yet. Please check again later.</p>}
+      <p className="text-sm text-slate-500">Facility availability is checked against reservations for your selected date and time.</p>
+      {!open.length && <p className="card text-center text-sm text-slate-500">No facilities are currently available for reservation. Please check again later.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {facilities.filter((f) => f.status !== 'Inactive').map((f) => (
+        {open.map((f) => (
           <article key={f.facility_id} className="card flex flex-col overflow-hidden !p-0 transition hover:-translate-y-0.5 hover:shadow-lg">
             <div className={`flex items-center justify-between bg-linear-to-br px-5 py-6 text-white ${(LOOKS[f.category] || ['home', 'from-slate-700 to-slate-500'])[1]}`}>
               <Icon name={(LOOKS[f.category] || ['home'])[0]} className="h-10 w-10 opacity-90" /><Badge>{f.status}</Badge>
@@ -144,13 +154,14 @@ function Browse({ user, go }) {
                 <span className="text-sm font-normal text-slate-500"> / hour</span>
               </p>
               <p className="mb-2 text-sm text-slate-500">Refundable deposit {peso(f.security_deposit_rate)}</p>
-              <button className="btn btn-primary mt-auto" disabled={f.status !== 'Available'} onClick={() => setBooking(f.facility_id)}>{f.status === 'Available' ? 'Reserve' : 'Under maintenance'}</button>
+              <button className="btn btn-primary mt-auto" onClick={() => setBooking(f.facility_id)}>Reserve</button>
             </div>
           </article>
         ))}
       </div>
       <Card title="Equipment for rent">
-        <Table head={['Item', 'Stock', 'Rate per unit', 'Status']} rows={equipment.map((e) => ({ key: e.equipment_id,
+        <p className="mb-3 text-sm text-slate-500">Available equipment is calculated for your selected reservation date and time.</p>
+        <Table head={['Item', 'Total stock', 'Rate per unit', 'Status']} rows={equipment.map((e) => ({ key: e.equipment_id,
           cells: [e.item_name, e.total_quantity, peso(e.rental_rate_per_unit), <Badge>{e.status}</Badge>] }))} />
       </Card>
       {booking && (

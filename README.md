@@ -56,7 +56,7 @@ Production mode disables demo login shortcuts, requires a stable `AUTH_SECRET`, 
 ## 5-minute defense script (needs sample data)
 1. **Resident:** reserve the Function Hall. Point out the 20% discount, deposit and payment deadline.
 2. Try the same slot again to show **schedule conflict detection**.
-3. **Admin > Reservations:** *Record payment* with `OR-2026-4412`. Status becomes Confirmed.
+3. **Admin > Reservations:** *Record payment* with the OR number, e.g. `OR No. 2026-00482`. Status becomes Confirmed.
 4. On another pending booking click *Make overdue (demo)*, then **Check Expired Bookings**.
    (The automatic check runs every minute and may cancel it first.)
 5. **Staff > Returns & Inspections:** on RES-0004 log returns with one item short, then submit a penalty.
@@ -68,7 +68,7 @@ Production mode disables demo login shortcuts, requires a stable `AUTH_SECRET`, 
 |---|---|---|---|
 | 1 | No overlapping bookings (`start < other_end AND end > other_start`) | `server/rules.js` inside `BEGIN IMMEDIATE` | triggers `trg_no_overlap_insert/update` |
 | 2 | Deadline = booking date + 3 days, 17:00; auto-cancel | `time.js`, `expireOverdue()` at startup, every minute, before booking and payment, and by button | index `idx_res_deadline` |
-| 3 | Cash + unique OR number confirms | `recordPayment()` | `UNIQUE(or_number)`, `CHECK` on paid rows |
+| 3 | Cash + unique `OR No. YYYY-#####` official receipt number confirms | `recordPayment()` | `UNIQUE(or_number)`, `CHECK` on paid rows |
 | 4 | Refundable = deposit − penalty (minimum 0) | `submitInspection()`, `processRefund()` | view `v_reservation_summary` |
 | 5 | 20% off facility rate for verified residents | `createReservation()` (server side) | `CHECK` on `discount_rate` and verification flag |
 
@@ -96,7 +96,7 @@ erDiagram
   `reservation_equipment.returned_quantity, returned_at`; `inspections.refunded_at`.
 
 ## Assumptions (change if your instructor's spec differs)
-- Open 06:00–22:00, half-hour steps, minimum 1 hour, book 4 to 365 days ahead (so payment is due before the event).
+- Open 05:00–22:00, half-hour steps; resident start times are 05:00–21:00 and end times are 06:00–22:00, with a minimum 1-hour booking. Book 4 to 365 days ahead (so payment is due before the event).
 - Equipment is a flat fee per unit per booking; the discount does not apply to it.
 - Discount and prices are fixed when the booking is made. Rescheduling keeps them and the original deadline.
 - `amount_paid` is rental fees only; the deposit is in `security_deposit_amount`.
@@ -104,7 +104,7 @@ erDiagram
 - Missing items do not reduce stock automatically; the Admin edits the quantity.
 - Confirmed (paid) bookings cannot be cancelled; paid-booking refunds are out of scope.
 - Reports include paid bookings by event date; retained penalties count once the refund is processed.
-- Payments are manual only: residents pay at the Barangay Hall; an Admin records the payment with the Official Receipt number and cash received.
+- Payments are manual only: residents pay at the Barangay Hall; an Admin records the payment with the official `OR No. YYYY-#####` and cash received.
 
 ## API
 | Method and path | Role |

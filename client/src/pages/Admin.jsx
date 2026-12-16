@@ -15,8 +15,9 @@ function PaymentForm({ r, onDone }) {
     <form onSubmit={submit} className="space-y-3">
       <p className="text-sm">{r.resident_name} · {r.facility_name}<br />{slot(r)}</p>
       <Breakdown r={r} />
-      <Field label="Official Receipt (OR) number" required placeholder="OR-2026-4412" pattern="[Oo][Rr]-\d{4}-\d{4,8}" value={or} onChange={(e) => setOr(e.target.value)} />
-      <Field label="Cash received (₱)" type="number" step="0.01" min={r.total_due} required value={cash} onChange={(e) => setCash(e.target.value)} />
+      <Field label="Official Receipt (OR) number" required placeholder="OR No. 2026-00482" pattern="OR No\. \d{4}-\d{5}"
+        value={or} disabled={busy} onChange={(e) => setOr(e.target.value)} />
+      <Field label="Cash received (₱)" type="number" step="0.01" min={r.total_due} required autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} />
       <Row label="Change" value={peso(Math.max(Number(cash) - r.total_due, 0))} />
       <button className="btn btn-primary w-full" disabled={busy}>Record payment and confirm</button>
     </form>
@@ -36,10 +37,6 @@ function Reservations() {
     const reason = await confirm({ title: `Reject ${ref(r)}?`, message: 'The resident will see your reason.', input: 'Reason for rejection', confirmLabel: 'Reject reservation', danger: true });
     if (reason) post(`/reservations/${r.reservation_id}/cancel`, { reason }, 'Reservation rejected.');
   };
-  const remove = async (r) => {
-    if (!await confirm({ title: `Delete ${ref(r)}?`, message: 'This permanently removes the cancelled record.', confirmLabel: 'Delete record', danger: true })) return;
-    await act(() => api(`/reservations/${r.reservation_id}`, { method: 'DELETE' }), 'Record deleted.'); reload();
-  };
   return (
     <>
       <Stats items={[['Pending payment', count('Pending Payment'), 'cash'], ['Confirmed', count('Confirmed'), 'calendar'], ['Completed', count('Completed'), 'check'], ['Cancelled', count('Cancelled'), 'alert']]} />
@@ -48,20 +45,19 @@ function Reservations() {
           <Field label="Status" value={filter} onChange={(e) => setFilter(e.target.value)} options={['All', 'Pending Payment', 'Confirmed', 'Completed', 'Cancelled']} />
           <button className="btn btn-primary" disabled={busy} onClick={() => post('/admin/expire', {}, (x) => x.cancelled.length ? `Cancelled ${x.cancelled.length} expired booking(s): ${x.cancelled.map((id) => ref({ reservation_id: id })).join(', ')}` : 'No expired bookings found.')}>Check Expired Bookings</button>
         </div>}>
-        <Table head={['Ref', 'Resident', 'Facility and schedule', 'Total', 'Status', 'Actions']}
+        <Table head={['REF-ID', 'Resident', 'Facility and schedule', 'Total', 'Status', 'Actions']}
           rows={list?.filter((r) => filter === 'All' || r.status === filter).map((r) => ({ key: r.reservation_id, cells: [
             <span className="whitespace-nowrap">{ref(r)}</span>, r.resident_name,
             <><b>{r.facility_name}</b><br />{slot(r)}</>, peso(r.total_due),
             <><Badge>{r.status}</Badge>{r.status === 'Pending Payment' && <p className={`mt-1 text-xs ${r.payment_deadline < nowPH() ? 'font-bold text-red-700' : 'text-slate-500'}`}>Due {fmtStamp(r.payment_deadline)}</p>}
               {r.or_number && <p className="mt-1 text-xs text-slate-500">{r.or_number}</p>}</>,
             <div className="flex flex-wrap gap-2">
-              <button className="btn btn-ghost" onClick={() => setModal({ type: 'view', r })}>View</button>
+              <button className="btn btn-ghost" onClick={() => setModal({ type: 'view', r })}>DETAILS</button>
               {r.status === 'Pending Payment' && <>
                 <button className="btn btn-primary" onClick={() => setModal({ type: 'pay', r })}>Record payment</button>
                 <button className="btn btn-danger" onClick={() => reject(r)}>Reject</button>
                 {config?.demo && <button className="btn btn-ghost" title="Demo only: moves the deadline into the past" onClick={() => post(`/demo/reservations/${r.reservation_id}/make-overdue`, {}, 'Deadline moved to the past. Click Check Expired Bookings.')}>Make overdue (demo)</button>}
               </>}
-              {r.status === 'Cancelled' && <button className="btn btn-danger" onClick={() => remove(r)}>Delete</button>}
             </div>] }))} />
       </Card>
       {modal && (
@@ -101,7 +97,6 @@ function Residents() {
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password: '', role: 'Staff' });
   const [act, busy] = useAction();
-  const confirm = useConfirm();
   const run = async (fn, message) => { const ok = await act(fn, message); if (ok) reload(); return ok; };
   const decide = (u, status) => run(() => api(`/users/${u.user_id}/verification`, { method: 'PUT', body: { status } }), `${u.first_name}: ${status}.`);
   const name = (u) => `${u.first_name} ${u.last_name}`;
@@ -119,8 +114,7 @@ function Residents() {
           </div>] }))} />
       </Card>
       <Card title="User accounts" action={<button className="btn btn-primary" onClick={() => setAdding(true)}>Add user</button>}>
-        <Table head={['Name', 'Email', 'Role', '']} rows={users?.map((u) => ({ key: u.user_id, cells: [name(u), u.email, u.role,
-          <button className="btn btn-danger" onClick={async () => await confirm({ title: `Delete ${name(u)}?`, message: 'Accounts with reservations cannot be deleted.', confirmLabel: 'Delete user', danger: true }) && run(() => api(`/users/${u.user_id}`, { method: 'DELETE' }), 'User deleted.')}>Delete</button>] }))} />
+        <Table head={['Name', 'Email', 'Role']} rows={users?.map((u) => ({ key: u.user_id, cells: [name(u), u.email, u.role] }))} />
       </Card>
       {adding && (
         <Modal title="Add user" onClose={() => setAdding(false)}>
@@ -151,21 +145,17 @@ function Manage({ type }) {
   const [rows, reload] = useData(`/${type}`);
   const [form, setForm] = useState(null);
   const [act, busy] = useAction();
-  const confirm = useConfirm();
   const blank = Object.fromEntries(fields.map(([k, , t]) => [k, Array.isArray(t) ? t[0] : '']));
   const save = async (e) => {
     e.preventDefault();
     const edit = form[id];
     if (await act(() => api(edit ? `/${type}/${edit}` : `/${type}`, { method: edit ? 'PUT' : 'POST', body: form }), 'Saved.')) { setForm(null); reload(); }
   };
-  const remove = async (row) => {
-    if (await confirm({ title: 'Delete this record?', message: `"${row[fields[0][0]]}" will be removed permanently.`, confirmLabel: 'Delete', danger: true }) && await act(() => api(`/${type}/${row[id]}`, { method: 'DELETE' }), 'Deleted.')) reload();
-  };
   return (
     <Card title={title} action={<button className="btn btn-primary" onClick={() => setForm(blank)}>Add new</button>}>
       <Table head={[...fields.map((f) => f[1]), 'Actions']} rows={rows?.map((row) => ({ key: row[id], cells: [
         ...fields.map(([k, , t]) => Array.isArray(t) ? <Badge>{row[k]}</Badge> : t === 'money' ? peso(row[k]) : row[k]),
-        <div className="flex gap-2"><button className="btn btn-ghost" onClick={() => setForm(row)}>Edit</button><button className="btn btn-danger" onClick={() => remove(row)}>Delete</button></div>] }))} />
+        <button className="btn btn-ghost" onClick={() => setForm(row)}>Edit</button>] }))} />
       {form && (
         <Modal title={`${form[id] ? 'Edit' : 'Add'} ${title.toLowerCase()}`} onClose={() => setForm(null)}>
           <form onSubmit={save} className="space-y-3">
@@ -232,17 +222,20 @@ function Payments() {
     <>
       <Stats items={[['Paid', paid?.length ?? 0, 'cash'], ['Pending payment', pending?.length ?? 0, 'alert'], ['Total', list?.length ?? 0, 'calendar']]} />
       <Card title="Payments" action={<button className="btn btn-ghost" onClick={() => reload()}>Refresh</button>}>
-        <Table head={['Ref', 'Resident', 'Facility', 'Total Due', 'OR Number', 'Status', 'Actions']} rows={(list ?? []).map((r) => ({ key: r.reservation_id, cells: [
+        <Table head={['REF-ID', 'Resident', 'Facility', 'Total Due', 'OR Number', 'Status', 'Actions']} rows={(list ?? []).map((r) => ({ key: r.reservation_id, cells: [
           <span className="whitespace-nowrap">{ref(r)}</span>, r.resident_name, r.facility_name, peso(r.total_due),
           <><span className="whitespace-nowrap">{r.or_number || '—'}</span>{r.or_number && <p className="mt-1 text-xs text-slate-500">{fmtStamp(r.payment_deadline || new Date().toISOString())}</p>}</>,
           <Badge>{r.status}</Badge>,
           <div className="flex gap-2">
+            <button className="btn btn-ghost" onClick={() => setModal({ type: 'details', r })}>DETAILS</button>
             {r.status === 'Pending Payment' && <button className="btn btn-primary" onClick={() => setModal({ type: 'pay', r })}>Record payment</button>}
           </div>] }))} />
       </Card>
       {modal && (
-        <Modal title={`Cash payment · ${ref(modal.r)}`} onClose={() => setModal(null)}>
-          <PaymentForm r={modal.r} onDone={() => { setModal(null); reload(); }} />
+        <Modal title={modal.type === 'pay' ? `Cash payment · ${ref(modal.r)}` : `Reservation details · ${ref(modal.r)}`} onClose={() => setModal(null)}>
+          {modal.type === 'pay'
+            ? <PaymentForm r={modal.r} onDone={() => { setModal(null); reload(); }} />
+            : <ReservationDetails r={modal.r} />}
         </Modal>
       )}
     </>

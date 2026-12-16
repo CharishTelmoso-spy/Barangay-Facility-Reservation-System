@@ -77,10 +77,16 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className="flex items-center gap-3 border-t border-blue-900 px-5 py-4 lg:mt-auto">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-sm font-bold">{user.first_name[0]}{user.last_name[0]}</span>
-          <div className="min-w-0 flex-1 text-sm"><p className="font-semibold leading-tight">{user.first_name} {user.last_name}</p><p className="text-xs text-blue-300">{user.role}</p><button className="text-xs text-blue-200 underline hover:text-white" onClick={() => setChanging(true)}>Change password</button></div>
-          <button className="btn whitespace-nowrap border border-blue-700 !px-2.5 !text-xs hover:bg-blue-900" onClick={logout}>Log out</button>
+        <div className="border-t border-blue-900 px-5 py-5 lg:mt-auto">
+          <div className="flex items-center gap-3">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xl font-bold">{user.first_name[0]}{user.last_name[0]}</span>
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold leading-tight">{user.first_name} {user.last_name}</p>
+              <p className="mt-1 text-sm text-blue-300">{user.role}</p>
+              <button className="mt-1 text-sm text-blue-200 underline hover:text-white" onClick={() => setChanging(true)}>Change password</button>
+            </div>
+          </div>
+          <button className="mt-4 w-full rounded-xl border border-blue-700 px-4 py-3 text-base font-semibold hover:bg-blue-900" onClick={logout}>Log out</button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">

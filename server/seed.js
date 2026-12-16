@@ -93,7 +93,7 @@ export async function seed({ sample = false } = {}) {
       });
     }
 
-    let receipt = 4401;
+    let receipt = 482;
     const booking = async ({ user_id, facility_id, offset, start, end, status, booked, items = [], penalty = 0, notes = '', refunded, reason }) => {
       const facility = await findOne('facilities', { facility_id });
       const user = await findOne('users', { user_id });
@@ -127,7 +127,7 @@ export async function seed({ sample = false } = {}) {
       };
       if (status === 'Confirmed' || status === 'Completed') {
         const hours = (Date.parse(`2000-01-01T${end}`) - Date.parse(`2000-01-01T${start}`)) / 3600e3;
-        payment.or_number = `OR-${day(booked).slice(0, 4)}-${receipt++}`;
+        payment.or_number = `OR No. ${day(booked).slice(0, 4)}-${String(receipt++).padStart(5, '0')}`;
         payment.amount_paid = Math.round((hours * facility.hourly_rate * (1 - discount_rate) + equipmentFee) * 100) / 100;
         payment.payment_status = 'Paid';
         payment.payment_date = at(booked, '14:00:00');

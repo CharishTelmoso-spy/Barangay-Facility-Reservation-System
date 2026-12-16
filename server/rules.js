@@ -7,7 +7,7 @@ import { fail, money, number, oneOf } from './util.js';
 import { nowPH, todayPH, addDays, isDate, paymentDeadline } from './time.js';
 
 export const RESIDENT_DISCOUNT = 0.20;
-export const OPEN_TIME = '06:00';
+export const OPEN_TIME = '05:00';
 export const CLOSE_TIME = '22:00';
 export const MIN_LEAD_DAYS = 4;
 const ACTIVE = ['Pending Payment', 'Confirmed'];
@@ -251,19 +251,19 @@ export async function cancel(user, id, reason) {
   });
 }
 
-/** RULE 3: confirm with an over-the-counter cash payment and Official Receipt number. */
+/** RULE 3: confirm with an over-the-counter cash payment and receipt number. */
 export async function recordPayment(id, body) {
   await expireOverdue();
   return withTransaction(async () => {
     const r = await summary(id);
     if (r.status !== 'Pending Payment') throw fail(409, `Cannot record payment: reservation is ${r.status}.`);
-    const or = String(body.or_number ?? '').trim().toUpperCase();
-    if (!/^OR-\d{4}-\d{4,8}$/.test(or)) throw fail(400, 'Enter the OR number in the format OR-2026-4412.');
-    if (await findOne('payments', { or_number: or })) throw fail(409, `${or} is already recorded on another payment.`);
+    const receiptNumber = String(body.or_number ?? '').trim();
+    if (!/^OR No\. \d{4}-\d{5}$/.test(receiptNumber)) throw fail(400, 'Enter the OR number in the format OR No. 2026-00482.');
+    if (await findOne('payments', { or_number: receiptNumber })) throw fail(409, `${receiptNumber} is already recorded on another payment.`);
     const received = number(body.cash_received, 'Cash received');
     if (received < r.total_due) throw fail(400, `Cash received is short. Total due is PHP ${r.total_due.toFixed(2)}.`);
     await updateOne('payments', { reservation_id: r.reservation_id }, { $set: {
-      or_number: or, amount_paid: r.rental_total, security_deposit_amount: r.deposit_amount,
+      or_number: receiptNumber, amount_paid: r.rental_total, security_deposit_amount: r.deposit_amount,
       payment_status: 'Paid', payment_date: nowPH(),
     } });
     await updateOne('reservations', { reservation_id: r.reservation_id }, { $set: { status: 'Confirmed' } });

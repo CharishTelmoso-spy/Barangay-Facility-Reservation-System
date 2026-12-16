@@ -77,23 +77,77 @@ if (!uri) {
         facility_id: 1, reservation_date: date, start_time: '09:00', end_time: '12:00', equipment: [], ...extra,
       });
 
+      await t.test('resident booking time window accepts 5 AM through 10 PM', async () => {
+        const early = await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), 40), start_time: '05:00', end_time: '06:00',
+        }));
+        assertStatus(early, 201);
+
+        const late = await call('juan', 'POST', '/reservations', booking({
+          facility_id: 2, reservation_date: addDays(todayPH(), 41), start_time: '21:00', end_time: '22:00',
+        }));
+        assertStatus(late, 201);
+
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), 42), start_time: '04:30', end_time: '05:30',
+        })), 400);
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), 43), start_time: '21:30', end_time: '22:30',
+        })), 400);
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), 44), start_time: '05:00', end_time: '05:30',
+        })), 400);
+      });
+
+      await t.test('maintenance facilities cannot be reserved', async () => {
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          facility_id: 5, reservation_date: addDays(todayPH(), 45),
+        })), 409);
+      });
+
       await t.test('reservation totals, conflicts, and payment', async () => {
         assertStatus(await call('juan', 'POST', '/reservations', booking({ payment_type: 'PayPal (Online)' })), 400);
+        const availabilityPath = `/availability?facility_id=1&date=${date}&start=09:00&end=12:00`;
+        const before = await call('juan', 'GET', availabilityPath);
+        assertStatus(before, 200);
+        if (before.body.equipment[1] !== 200) throw new Error('Unexpected equipment availability before booking.');
+
         const created = await call('juan', 'POST', '/reservations', booking({ equipment: [{ equipment_id: 1, quantity: 10 }] }));
         assertStatus(created, 201);
         if (created.body.payment_type !== 'Cash (In-Person)') throw new Error('New reservations must use manual cash payment.');
         if (created.body.facility_fee !== 1200 || created.body.total_due !== 2300) {
           throw new Error(`Unexpected reservation totals: ${JSON.stringify(created.body)}`);
         }
+        const held = await call('juan', 'GET', availabilityPath);
+        assertStatus(held, 200);
+        if (held.body.equipment[1] !== 190) throw new Error('Pending reservations must immediately hold equipment for the selected time.');
+        const differentTime = await call('juan', 'GET', `/availability?facility_id=1&date=${date}&start=12:00&end=15:00`);
+        assertStatus(differentTime, 200);
+        if (differentTime.body.equipment[1] !== 200) throw new Error('Equipment should remain available outside the booked time.');
         assertStatus(await call('pedro', 'POST', '/reservations', booking()), 409);
 
+        assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
+          or_number: 'OR-2026-0001', cash_received: created.body.total_due,
+        }), 400);
+        assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
+          or_number: 'NO-2026-0001', cash_received: created.body.total_due,
+        }), 400);
+        assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
+          or_number: 'NO. 2026-0007', cash_received: created.body.total_due,
+        }), 400);
+        assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
+          or_number: 'OR No. 2026-00482', cash_received: created.body.total_due,
+        }), 409);
         const payment = await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
-          or_number: 'OR-2030-4412', cash_received: created.body.total_due,
+          or_number: 'OR No. 2026-00488', cash_received: created.body.total_due,
         });
         assertStatus(payment, 200);
         if (payment.body.status !== 'Confirmed' || payment.body.payment_status !== 'Paid') {
           throw new Error('Payment did not confirm the reservation.');
         }
+        const confirmed = await call('juan', 'GET', availabilityPath);
+        assertStatus(confirmed, 200);
+        if (confirmed.body.equipment[1] !== 190) throw new Error('Confirmed reservations must continue holding equipment for the selected time.');
       });
 
       await t.test('overdue reservation is cancelled when the resident checks the list', async () => {
@@ -108,7 +162,7 @@ if (!uri) {
           throw new Error('The overdue unpaid reservation was not auto-cancelled.');
         }
         assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
-          or_number: 'OR-2030-4413', cash_received: 10000,
+          or_number: 'OR No. 2026-00489', cash_received: 10000,
         }), 409);
       });
 

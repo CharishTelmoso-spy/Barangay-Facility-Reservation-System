@@ -93,7 +93,7 @@ export default function catalogRoutes(app) {
 
   // Booked slots and free equipment for a date (no resident names exposed).
   app.get('/api/availability', requireRole(), asyncRoute(async (req, res) => {
-    const { facility_id, date, start = '06:00', end = '22:00', exclude = 0 } = req.query;
+    const { facility_id, date, start = '05:00', end = '22:00', exclude = 0 } = req.query;
     if (!isDate(date)) throw fail(400, 'Invalid date.');
     const [booked, equipment] = await Promise.all([
       findConflicts(Number(facility_id), date, '00:00', '23:59', Number(exclude)),
