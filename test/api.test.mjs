@@ -136,10 +136,13 @@ if (!uri) {
           or_number: 'NO. 2026-0007', cash_received: created.body.total_due,
         }), 400);
         assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
-          or_number: 'OR No. 2026-00482', cash_received: created.body.total_due,
+          or_number: 'OR No. 2026-0001', cash_received: created.body.total_due,
+        }), 400);
+        assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
+          or_number: 'No. 2026-0001', cash_received: created.body.total_due,
         }), 409);
         const payment = await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
-          or_number: 'OR No. 2026-00488', cash_received: created.body.total_due,
+          or_number: 'No. 2026-0007', cash_received: created.body.total_due,
         });
         assertStatus(payment, 200);
         if (payment.body.status !== 'Confirmed' || payment.body.payment_status !== 'Paid') {
@@ -162,7 +165,7 @@ if (!uri) {
           throw new Error('The overdue unpaid reservation was not auto-cancelled.');
         }
         assertStatus(await call('admin', 'POST', `/reservations/${created.body.reservation_id}/payment`, {
-          or_number: 'OR No. 2026-00489', cash_received: 10000,
+          or_number: 'No. 2026-0008', cash_received: 10000,
         }), 409);
       });
 

@@ -258,7 +258,7 @@ export async function recordPayment(id, body) {
     const r = await summary(id);
     if (r.status !== 'Pending Payment') throw fail(409, `Cannot record payment: reservation is ${r.status}.`);
     const receiptNumber = String(body.or_number ?? '').trim();
-    if (!/^OR No\. \d{4}-\d{5}$/.test(receiptNumber)) throw fail(400, 'Enter the OR number in the format OR No. 2026-00482.');
+    if (!/^No\. \d{4}-\d{4}$/.test(receiptNumber)) throw fail(400, 'Enter the receipt number in the format No. 2026-0001.');
     if (await findOne('payments', { or_number: receiptNumber })) throw fail(409, `${receiptNumber} is already recorded on another payment.`);
     const received = number(body.cash_received, 'Cash received');
     if (received < r.total_due) throw fail(400, `Cash received is short. Total due is PHP ${r.total_due.toFixed(2)}.`);

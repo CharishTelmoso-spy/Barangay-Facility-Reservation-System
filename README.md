@@ -56,7 +56,7 @@ Production mode disables demo login shortcuts, requires a stable `AUTH_SECRET`, 
 ## 5-minute defense script (needs sample data)
 1. **Resident:** reserve the Function Hall. Point out the 20% discount, deposit and payment deadline.
 2. Try the same slot again to show **schedule conflict detection**.
-3. **Admin > Reservations:** *Record payment* with the OR number, e.g. `OR No. 2026-00482`. Status becomes Confirmed.
+3. **Admin > Reservations:** *Record payment* with the receipt number, e.g. `No. 2026-0001`. Status becomes Confirmed.
 4. On another pending booking click *Make overdue (demo)*, then **Check Expired Bookings**.
    (The automatic check runs every minute and may cancel it first.)
 5. **Staff > Returns & Inspections:** on RES-0004 log returns with one item short, then submit a penalty.
@@ -68,7 +68,7 @@ Production mode disables demo login shortcuts, requires a stable `AUTH_SECRET`, 
 |---|---|---|---|
 | 1 | No overlapping bookings (`start < other_end AND end > other_start`) | `server/rules.js` inside `BEGIN IMMEDIATE` | triggers `trg_no_overlap_insert/update` |
 | 2 | Deadline = booking date + 3 days, 17:00; auto-cancel | `time.js`, `expireOverdue()` at startup, every minute, before booking and payment, and by button | index `idx_res_deadline` |
-| 3 | Cash + unique `OR No. YYYY-#####` official receipt number confirms | `recordPayment()` | `UNIQUE(or_number)`, `CHECK` on paid rows |
+| 3 | Cash + unique `No. YYYY-####` official receipt number confirms | `recordPayment()` | `UNIQUE(or_number)`, `CHECK` on paid rows |
 | 4 | Refundable = deposit − penalty (minimum 0) | `submitInspection()`, `processRefund()` | view `v_reservation_summary` |
 | 5 | 20% off facility rate for verified residents | `createReservation()` (server side) | `CHECK` on `discount_rate` and verification flag |
 
@@ -104,7 +104,7 @@ erDiagram
 - Missing items do not reduce stock automatically; the Admin edits the quantity.
 - Confirmed (paid) bookings cannot be cancelled; paid-booking refunds are out of scope.
 - Reports include paid bookings by event date; retained penalties count once the refund is processed.
-- Payments are manual only: residents pay at the Barangay Hall; an Admin records the payment with the official `OR No. YYYY-#####` and cash received.
+- Payments are manual only: residents pay at the Barangay Hall; an Admin records the payment with the official `No. YYYY-####` receipt number and cash received.
 
 ## API
 | Method and path | Role |

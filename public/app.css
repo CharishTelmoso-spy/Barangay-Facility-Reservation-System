@@ -1114,6 +1114,14 @@
       --tw-ring-color: var(--color-blue-100);
     }
   }
+  .cash-number {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .cash-number::-webkit-inner-spin-button, .cash-number::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
   .card {
     border-radius: var(--radius-2xl);
     border-style: var(--tw-border-style);

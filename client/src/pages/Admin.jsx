@@ -15,9 +15,9 @@ function PaymentForm({ r, onDone }) {
     <form onSubmit={submit} className="space-y-3">
       <p className="text-sm">{r.resident_name} · {r.facility_name}<br />{slot(r)}</p>
       <Breakdown r={r} />
-      <Field label="Official Receipt (OR) number" required placeholder="OR No. 2026-00482" pattern="OR No\. \d{4}-\d{5}"
+      <Field label="Official Receipt (OR) number" required placeholder="No. 2026-0001" pattern="No\. \d{4}-\d{4}"
         value={or} disabled={busy} onChange={(e) => setOr(e.target.value)} />
-      <Field label="Cash received (₱)" type="number" step="0.01" min={r.total_due} required autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} />
+      <Field label="Cash received (₱)" className="input cash-number" type="number" step="0.01" min={r.total_due} required autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} />
       <Row label="Change" value={peso(Math.max(Number(cash) - r.total_due, 0))} />
       <button className="btn btn-primary w-full" disabled={busy}>Record payment and confirm</button>
     </form>
