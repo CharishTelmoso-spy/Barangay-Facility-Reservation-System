@@ -5,20 +5,52 @@ import { Badge, Breakdown, Card, Field, Modal, ReservationDetails, Row, Stats, T
 function PaymentForm({ r, onDone }) {
   const [or, setOr] = useState('');
   const [cash, setCash] = useState(String(r.total_due));
+  const [errors, setErrors] = useState({});
   const [act, busy] = useAction();
+  const receiptPattern = /^No\. \d{4}-\d{4}$/;
   const submit = async (e) => {
     e.preventDefault();
-    if (await act(() => api(`/reservations/${r.reservation_id}/payment`, { method: 'POST', body: { or_number: or, cash_received: cash } }),
-      (x) => `Payment recorded under ${x.or_number}. Change: ${peso(x.change)}`)) onDone();
+    const receiptNumber = or.trim();
+    const cashAmount = Number(cash);
+    const validationErrors = {};
+    if (!receiptNumber) validationErrors.receiptNumber = 'Enter the official receipt number printed on the receipt.';
+    else if (!receiptPattern.test(receiptNumber)) validationErrors.receiptNumber = 'Use the format No. YYYY-####, for example No. 2026-0001.';
+    if (!cash.trim()) validationErrors.cashReceived = 'Enter the cash amount received.';
+    else if (!Number.isFinite(cashAmount)) validationErrors.cashReceived = 'Enter a valid numeric cash amount.';
+    else if (cashAmount < r.total_due) validationErrors.cashReceived = `Enter at least ${peso(r.total_due)} to cover the total due.`;
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
+    if (await act(
+      () => api(`/reservations/${r.reservation_id}/payment`, { method: 'POST', body: { or_number: receiptNumber, cash_received: cash } }),
+      (x) => `Payment recorded under ${x.or_number}. Change: ${peso(x.change)}`,
+      (error) => {
+        const message = error?.message || 'Payment could not be recorded. Check the fields and try again.';
+        if (/receipt number|already recorded|already exists/i.test(message)) setErrors({ receiptNumber: message });
+        else if (/cash received/i.test(message)) setErrors({ cashReceived: message });
+        else setErrors({ form: message });
+      },
+    )) onDone();
   };
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} noValidate className="space-y-3">
       <p className="text-sm">{r.resident_name} · {r.facility_name}<br />{slot(r)}</p>
       <Breakdown r={r} />
       <Field label="Official Receipt (OR) number" required placeholder="No. 2026-0001" pattern="No\. \d{4}-\d{4}"
-        value={or} disabled={busy} onChange={(e) => setOr(e.target.value)} />
-      <Field label="Cash received (₱)" className="input cash-number" type="number" step="0.01" min={r.total_due} required autoComplete="off" value={cash} onChange={(e) => setCash(e.target.value)} />
+        aria-invalid={Boolean(errors.receiptNumber)} aria-describedby={errors.receiptNumber ? 'receipt-number-error' : undefined}
+        className={`input ${errors.receiptNumber ? 'border-red-500 focus:border-red-600 focus:ring-red-100' : ''}`}
+        value={or} disabled={busy} onChange={(e) => { setOr(e.target.value); setErrors((current) => ({ ...current, receiptNumber: '', form: '' })); }} />
+      {errors.receiptNumber && <p id="receipt-number-error" role="alert" className="text-xs text-red-700">{errors.receiptNumber}</p>}
+      <Field label="Cash received (₱)" className={`input cash-number ${errors.cashReceived ? 'border-red-500 focus:border-red-600 focus:ring-red-100' : ''}`}
+        type="number" step="0.01" min={r.total_due} required autoComplete="off"
+        aria-invalid={Boolean(errors.cashReceived)} aria-describedby={errors.cashReceived ? 'cash-received-error' : undefined}
+        value={cash} disabled={busy} onChange={(e) => { setCash(e.target.value); setErrors((current) => ({ ...current, cashReceived: '', form: '' })); }} />
+      {errors.cashReceived && <p id="cash-received-error" role="alert" className="text-xs text-red-700">{errors.cashReceived}</p>}
       <Row label="Change" value={peso(Math.max(Number(cash) - r.total_due, 0))} />
+      {errors.form && <p role="alert" className="text-sm text-red-700">{errors.form}</p>}
       <button className="btn btn-primary w-full" disabled={busy}>Record payment and confirm</button>
     </form>
   );

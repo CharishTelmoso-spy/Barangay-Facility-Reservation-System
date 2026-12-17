@@ -11,6 +11,8 @@
     --color-red-50: oklch(97.1% 0.013 17.38);
     --color-red-100: oklch(93.6% 0.032 17.717);
     --color-red-200: oklch(88.5% 0.062 18.334);
+    --color-red-500: oklch(63.7% 0.237 25.331);
+    --color-red-600: oklch(57.7% 0.245 27.325);
     --color-red-700: oklch(50.5% 0.213 27.518);
     --color-red-800: oklch(44.4% 0.177 26.899);
     --color-orange-100: oklch(95.4% 0.038 75.164);
@@ -550,6 +552,9 @@
   .border-blue-900 {
     border-color: var(--color-blue-900);
   }
+  .border-red-500 {
+    border-color: var(--color-red-500);
+  }
   .border-slate-100 {
     border-color: var(--color-slate-100);
   }
@@ -944,6 +949,12 @@
       --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     }
+  }
+  .focus\:border-red-600:focus {
+    border-color: var(--color-red-600);
+  }
+  .focus\:ring-red-100:focus {
+    --tw-ring-color: var(--color-red-100);
   }
   @media (width >= 40rem) {
     .sm\:left-auto {

@@ -77,13 +77,17 @@ export function ToastHost({ children }) {
 export function useAction() {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const act = async (fn, success) => {
+  const act = async (fn, success, onError) => {
     setBusy(true);
     try {
       const result = await fn();
       if (success) toast(typeof success === 'function' ? success(result) : success);
       return true;
-    } catch (e) { toast(e.message, true); return false; } finally { setBusy(false); }
+    } catch (e) {
+      onError?.(e);
+      toast(e.message, true);
+      return false;
+    } finally { setBusy(false); }
   };
   return [act, busy];
 }

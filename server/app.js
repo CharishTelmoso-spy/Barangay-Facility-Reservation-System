@@ -25,6 +25,7 @@ export function createApp({ demo = false } = {}) {
   reservationRoutes(app, { demo });
   adminRoutes(app);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
+  app.get('/favicon.ico', (req, res) => res.redirect('/favicon.svg'));
   app.use(express.static(join(ROOT, 'public')));
 
   // Central error handler: turns database constraint errors into readable messages.
