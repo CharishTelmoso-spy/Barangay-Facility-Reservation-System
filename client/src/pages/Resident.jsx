@@ -5,7 +5,21 @@ import { Badge, Card, Field, Icon, Modal, ReservationDetails, Row, Stats, Table,
 const START_TIMES = Array.from({ length: 33 }, (_, i) => `${String(5 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const END_TIMES = Array.from({ length: 33 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-const earliestDate = () => new Date(Date.now() + 8 * 3600e3 + 4 * 864e5).toISOString().slice(0, 10);
+const datePH = (days = 0) => {
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type) => Number(parts.find((item) => item.type === type).value);
+  return new Date(Date.UTC(part('year'), part('month') - 1, part('day') + days)).toISOString().slice(0, 10);
+};
+const earliestDate = () => datePH();
+const latestDate = () => datePH(365);
+const initialReservationDate = (existing) => {
+  const earliest = earliestDate();
+  const latest = latestDate();
+  return existing?.reservation_date >= earliest && existing.reservation_date <= latest
+    ? existing.reservation_date : earliest;
+};
 const timeOptions = (list) => list.map((t) => [t, new Date(`2000-01-01T${t}`).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })]);
 
 function Countdown({ deadline, onExpire }) {
@@ -32,7 +46,7 @@ function Countdown({ deadline, onExpire }) {
 function BookingForm({ user, facilities, equipment, existing, initialFacility, onDone }) {
   const [form, setForm] = useState({
     facility_id: existing?.facility_id ?? initialFacility ?? facilities[0]?.facility_id,
-    reservation_date: existing?.reservation_date ?? earliestDate(),
+    reservation_date: initialReservationDate(existing),
     start_time: existing?.start_time ?? '09:00', end_time: existing?.end_time ?? '12:00',
   });
   const [qty, setQty] = useState({});
@@ -76,7 +90,7 @@ function BookingForm({ user, facilities, equipment, existing, initialFacility, o
       <Field label="Facility" value={form.facility_id} onChange={set('facility_id')} disabled={!!existing}
         options={facilities.map((f) => [f.facility_id, `${f.facility_name} (${peso(f.hourly_rate)}/hr)`])} />
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Date" type="date" required min={earliestDate()} value={form.reservation_date} onChange={set('reservation_date')} />
+        <Field label="Date" type="date" required min={earliestDate()} max={latestDate()} value={form.reservation_date} onChange={set('reservation_date')} />
         <Field label="Start" value={form.start_time} onChange={set('start_time')} options={timeOptions(START_TIMES)} />
         <Field label="End" value={form.end_time} onChange={set('end_time')}
           options={timeOptions(END_TIMES.filter((time) => minutes(time) >= minutes(form.start_time) + 60))} />

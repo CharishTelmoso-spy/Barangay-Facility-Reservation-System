@@ -9,7 +9,7 @@ import { nowPH, todayPH, addDays, isDate, paymentDeadline } from './time.js';
 export const RESIDENT_DISCOUNT = 0.20;
 export const OPEN_TIME = '05:00';
 export const CLOSE_TIME = '22:00';
-export const MIN_LEAD_DAYS = 4;
+export const MIN_LEAD_DAYS = 0;
 const ACTIVE = ['Pending Payment', 'Confirmed'];
 
 export async function summary(id) {
@@ -92,7 +92,7 @@ function checkSchedule({ reservation_date, start_time, end_time }) {
   const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
   if (mins(end_time) - mins(start_time) < 60) throw fail(400, 'Minimum booking is 1 hour.');
   const earliest = addDays(todayPH(), MIN_LEAD_DAYS);
-  if (reservation_date < earliest) throw fail(400, `Book at least ${MIN_LEAD_DAYS} days ahead (earliest: ${earliest}).`);
+  if (reservation_date < earliest) throw fail(400, `Choose a reservation date on or after ${earliest}.`);
   if (reservation_date > addDays(todayPH(), 365)) throw fail(400, 'Bookings open up to one year ahead.');
 }
 

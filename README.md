@@ -96,7 +96,7 @@ erDiagram
   `reservation_equipment.returned_quantity, returned_at`; `inspections.refunded_at`.
 
 ## Assumptions (change if your instructor's spec differs)
-- Open 05:00–22:00, half-hour steps; resident start times are 05:00–21:00 and end times are 06:00–22:00, with a minimum 1-hour booking. Book 4 to 365 days ahead (so payment is due before the event).
+- Open 05:00–22:00, half-hour steps; resident start times are 05:00–21:00 and end times are 06:00–22:00, with a minimum 1-hour booking. Book from the current Philippine date through 365 days ahead.
 - Equipment is a flat fee per unit per booking; the discount does not apply to it.
 - Discount and prices are fixed when the booking is made. Rescheduling keeps them and the original deadline.
 - `amount_paid` is rental fees only; the deposit is in `security_deposit_amount`.

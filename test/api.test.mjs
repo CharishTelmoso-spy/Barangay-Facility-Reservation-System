@@ -91,6 +91,18 @@ if (!uri) {
         facility_id: 1, reservation_date: date, start_time: '09:00', end_time: '12:00', equipment: [], ...extra,
       });
 
+      await t.test('resident bookings allow today and keep the 365-day window', async () => {
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: todayPH(), start_time: '05:00', end_time: '06:00',
+        })), 201);
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), -1),
+        })), 400);
+        assertStatus(await call('juan', 'POST', '/reservations', booking({
+          reservation_date: addDays(todayPH(), 366),
+        })), 400);
+      });
+
       await t.test('resident booking time window accepts 5 AM through 10 PM', async () => {
         const early = await call('juan', 'POST', '/reservations', booking({
           reservation_date: addDays(todayPH(), 40), start_time: '05:00', end_time: '06:00',
