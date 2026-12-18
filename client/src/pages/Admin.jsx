@@ -141,7 +141,10 @@ function Residents() {
           u.residency_doc_url ? <button className="btn btn-ghost" onClick={() => act(() => openDocument(u.user_id))}>Download proof</button> : 'Not submitted',
           <Badge>{u.verification_status}</Badge>,
           <div className="flex gap-2">
-            <button className="btn btn-primary" disabled={busy || !u.residency_doc_url || u.verification_status === 'Verified'} onClick={() => decide(u, 'Verified')}>Approve</button>
+            <button className="btn btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+              title={!u.residency_doc_url ? 'The resident must upload proof before approval.' : u.verification_status === 'Verified' ? 'This resident is already verified.' : undefined}
+              disabled={busy || !u.residency_doc_url || u.verification_status === 'Verified'}
+              onClick={() => decide(u, 'Verified')}>Approve</button>
             <button className="btn btn-danger" disabled={busy || u.verification_status === 'Rejected'} onClick={() => decide(u, 'Rejected')}>Reject</button>
           </div>] }))} />
       </Card>
@@ -250,11 +253,12 @@ function Payments() {
   const [modal, setModal] = useState(null);
   const paid = list?.filter((r) => r.or_number || r.status === 'Confirmed' || r.status === 'Completed');
   const pending = list?.filter((r) => r.status === 'Pending Payment');
+  const sortedReservations = [...(list ?? [])].sort((a, b) => a.reservation_id - b.reservation_id);
   return (
     <>
       <Stats items={[['Paid', paid?.length ?? 0, 'cash'], ['Pending payment', pending?.length ?? 0, 'alert'], ['Total', list?.length ?? 0, 'calendar']]} />
       <Card title="Payments" action={<button className="btn btn-ghost" onClick={() => reload()}>Refresh</button>}>
-        <Table head={['REF-ID', 'Resident', 'Facility', 'Total Due', 'OR Number', 'Status', 'Actions']} rows={(list ?? []).map((r) => ({ key: r.reservation_id, cells: [
+        <Table head={['REF-ID', 'Resident', 'Facility', 'Total Due', 'OR Number', 'Status', 'Actions']} rows={sortedReservations.map((r) => ({ key: r.reservation_id, cells: [
           <span className="whitespace-nowrap">{ref(r)}</span>, r.resident_name, r.facility_name, peso(r.total_due),
           <><span className="whitespace-nowrap">{r.or_number || '—'}</span>{r.or_number && <p className="mt-1 text-xs text-slate-500">{fmtStamp(r.payment_deadline || new Date().toISOString())}</p>}</>,
           <Badge>{r.status}</Badge>,

@@ -33,7 +33,9 @@ export default function adminRoutes(app) {
     const status = oneOf(req.body.status, ['Verified', 'Rejected'], 'Status');
     const user = await findOne('users', { user_id: Number(req.params.id), role: 'Resident' });
     if (!user) throw fail(404, 'Resident not found.');
-    if (status === 'Verified' && !user.residency_doc_url) throw fail(409, 'No proof of residency has been uploaded.');
+    if (status === 'Verified' && !user.residency_doc_url) {
+      throw fail(409, 'Cannot approve without proof of residency. Ask the resident to upload a document first.');
+    }
     await updateOne('users', { user_id: user.user_id }, { $set: {
       verification_status: status, is_verified_resident: status === 'Verified' ? 1 : 0,
     } });

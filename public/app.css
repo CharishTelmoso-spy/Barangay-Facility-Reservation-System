@@ -956,6 +956,12 @@
   .focus\:ring-red-100:focus {
     --tw-ring-color: var(--color-red-100);
   }
+  .disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed;
+  }
+  .disabled\:opacity-50:disabled {
+    opacity: 50%;
+  }
   @media (width >= 40rem) {
     .sm\:left-auto {
       left: auto;

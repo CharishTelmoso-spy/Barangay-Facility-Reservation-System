@@ -65,6 +65,20 @@ if (!uri) {
         if (!downloaded.equals(image)) throw new Error('Downloaded proof did not match the uploaded image.');
       });
 
+      await t.test('residency verification requires proof and approves uploaded proof', async () => {
+        const missingProof = await call('admin', 'PUT', '/users/5/verification', { status: 'Verified' });
+        assertStatus(missingProof, 409);
+        if (!missingProof.body.error.includes('resident to upload')) {
+          throw new Error(`Unexpected missing-proof message: ${missingProof.body.error}`);
+        }
+
+        const approved = await call('admin', 'PUT', '/users/4/verification', { status: 'Verified' });
+        assertStatus(approved, 200);
+        if (approved.body.verification_status !== 'Verified' || approved.body.is_verified_resident !== 1) {
+          throw new Error('Uploaded residency proof was not approved.');
+        }
+      });
+
       await t.test('authentication and resident-only listing', async () => {
         assertStatus(await call(null, 'GET', '/reservations'), 401);
         const rows = await call('juan', 'GET', '/reservations');
